@@ -1,0 +1,46 @@
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { Eye, EyeOff } from 'lucide-react'
+import { useAuth } from '../context/AuthContext'
+import { validate } from '../utils/validation'
+export default function AuthPage({ isRegister }) {
+  const { login, register, notice } = useAuth()
+  const navigate = useNavigate()
+  const [f, setF] = useState({ name: '', email: '', password: '', confirm: '' })
+  const [errors, setErrors] = useState({}), [message, setMessage] = useState(''), [busy, setBusy] = useState(false), [show, setShow] = useState(false)
+  async function submit(ev) {
+    ev.preventDefault()
+    const e = validate(f, isRegister); setErrors(e); setMessage('')
+    if (Object.keys(e).length) return
+    setBusy(true)
+    const body = { email: f.email.trim(), password: f.password }
+    try {
+      if (isRegister) { if (!await register({ ...body, name: f.name.trim() })) navigate('/login') }
+      else await login(body)
+    } catch (err) { setMessage(err.status === 401 ? 'Incorrect email or password.' : err.message) }
+    finally { setBusy(false) }
+  }
+  const field = (key, label, type = 'text', auto) => <label>{label}
+    <input type={type === 'password' && show ? 'text' : type} autoComplete={auto} value={f[key]} aria-invalid={!!errors[key]} onChange={e => setF({ ...f, [key]: e.target.value })} />
+    {errors[key] && <small className="error">{errors[key]}</small>}</label>
+  return <main className="auth"><div className="split">
+    <section className="pitch">
+      <h2>Put what matters <u>first.</u></h2>
+      <p>Lists, tasks and progress in one clear place.</p>
+      <div className="bars" aria-hidden="true"><i /><i /><i /></div>
+    </section>
+    <form onSubmit={submit} noValidate>
+    <Link className="logo" to="/"><img src="/logo.png" alt="" width="40" height="40" />Priorify</Link>
+    <h1>{isRegister ? 'Create your account' : 'Welcome back'}</h1>
+    {!isRegister && notice && <p role="status">{notice}</p>}
+    {isRegister && field('name', 'Full name', 'text', 'name')}
+    {field('email', 'Email address', 'email', 'email')}
+    {field('password', 'Password', 'password', isRegister ? 'new-password' : 'current-password')}
+    {isRegister && field('confirm', 'Confirm password', 'password', 'new-password')}
+    <button type="button" className="link" onClick={() => setShow(!show)}>{show ? <EyeOff size={16} /> : <Eye size={16} />} {show ? 'Hide' : 'Show'} password</button>
+    {message && <p className="error" role="alert">{message}</p>}
+    <button className="btn" disabled={busy}>{busy ? 'Please wait…' : isRegister ? 'Create account' : 'Log in'}</button>
+    {isRegister ? <Link to="/login">I already have an account</Link> : <Link to="/register">Create an account</Link>}
+  </form>
+  </div></main>
+}

@@ -1,0 +1,20 @@
+import { useEffect, useState } from 'react'
+import { Menu, Sun, Moon } from 'lucide-react'
+import IconButton from '../common/IconButton'
+export default function Header({ user, openMenu, onLogout }) {
+  const name = user.name || user.email
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || 'dark')
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    try { localStorage.setItem('theme', theme) } catch { /* preference only */ }
+  }, [theme])
+  return <header>
+    <button className="icon menu" aria-label="Toggle menu" onClick={openMenu}><Menu /></button>
+    <div><p className="hello">Welcome back{user.name ? `, ${user.name.split(' ')[0]}` : ''}</p><h1>Dashboard</h1></div>
+    <time>{new Date().toLocaleDateString(undefined, { dateStyle: 'full' })}</time>
+    <IconButton label={theme === 'dark' ? 'Use light mode' : 'Use dark mode'} icon={theme === 'dark' ? Sun : Moon} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} />
+    <details className="account"><summary aria-label="Account menu">{name[0].toUpperCase()}</summary>
+      <div className="card"><b>{name}</b>{user.name && <span>{user.email}</span>}<button className="link" onClick={onLogout}>Log out</button></div>
+    </details>
+  </header>
+}
