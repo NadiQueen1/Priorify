@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { dueReminders, dueStatus, filterAndSortTasks, localDateKey, mergeCreatedTask } from './tasks.js'
+import { dueStatus, filterAndSortTasks, localDateKey, mergeCreatedTask } from './tasks.js'
 
 test('localDateKey uses the local calendar date', () => {
   assert.equal(localDateKey(new Date(2026, 0, 2, 23, 30)), '2026-01-02')
@@ -11,17 +11,6 @@ test('dueStatus distinguishes overdue, due today, upcoming, and invalid dates', 
   assert.equal(dueStatus('2026-03-01', '2026-03-01'), 'today')
   assert.equal(dueStatus('2026-03-02', '2026-03-01'), 'upcoming')
   assert.equal(dueStatus('2026-02-30', '2026-03-01'), null)
-})
-
-test('dueReminders excludes completed tasks and future or invalid due dates', () => {
-  const tasks = [
-    { id: 'overdue', dueDate: '2026-02-28' },
-    { id: 'today', dueDate: '2026-03-01' },
-    { id: 'done', dueDate: '2026-02-28', completed: true },
-    { id: 'future', dueDate: '2026-03-02' },
-    { id: 'invalid', dueDate: '2026-02-30' },
-  ]
-  assert.deepEqual(dueReminders(tasks, '2026-03-01').map(task => task.id), ['overdue', 'today'])
 })
 
 test('filterAndSortTasks applies status and priority filters and sorts undated tasks last', () => {
@@ -106,5 +95,19 @@ test('mergeCreatedTask reports an invalid create response', () => {
   assert.throws(
     () => mergeCreatedTask({ title: 'Ship feature', priority: 'low' }, { title: 'Ship feature' }),
     /backend did not return the created task/,
+  )
+})
+
+test('Focus status surfaces open high-priority and due-now tasks only', () => {
+  const tasks = [
+    { id: 'urgent', priority: 'high' },
+    { id: 'today', priority: 'low', dueDate: '2026-03-01' },
+    { id: 'late', priority: 'medium', dueDate: '2026-02-28' },
+    { id: 'later', priority: 'high', dueDate: '2026-03-05' },
+    { id: 'finished', priority: 'high', completed: true },
+  ]
+  assert.deepEqual(
+    filterAndSortTasks(tasks, { status: 'Focus', today: '2026-03-01' }).map(task => task.id),
+    ['late', 'today', 'later', 'urgent'],
   )
 })

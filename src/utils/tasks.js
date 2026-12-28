@@ -11,11 +11,15 @@ export function mergeCreatedTask(requested, response) {
   if (!response || typeof response !== 'object' || response.id == null) {
     throw new Error('The backend did not return the created task.')
   }
-  const task = { ...requested, ...response }
-  if (response.dueDate == null && requested.dueDate != null) task.dueDate = requested.dueDate
-  if (response.priority == null || (typeof response.priority === 'string' && !response.priority.trim())) {
-    task.priority = requested.priority
+  const task = {
+    id: response.id,
+    title: response.title ?? requested.title,
+    completed: !!response.completed,
+    dueDate: response.dueDate ?? requested.dueDate ?? null,
+    priority: normalizePriority(response.priority) || normalizePriority(requested.priority) || 'medium',
   }
+  const listId = response.listId ?? requested.listId
+  if (listId != null) task.listId = listId
   return task
 }
 
@@ -50,10 +54,6 @@ export function formatDueDate(dueDate) {
   })
 }
 
-export function dueReminders(items, today = localDateKey()) {
-  return items.filter(task => !task.completed && isDateKey(task.dueDate) && task.dueDate <= today)
-}
-
 function normalizeSearchText(value) {
   return String(value ?? '')
     .normalize('NFD')
@@ -77,6 +77,7 @@ export function filterAndSortTasks(items, {
       const statusMatches = status === 'All'
         || (status === 'Open' && !task.completed)
         || (status === 'Done' && !!task.completed)
+        || (status === 'Focus' && !task.completed && (normalizePriority(task.priority) === 'high' || state === 'today' || state === 'overdue'))
       const dueMatches = due === 'All' || due === state || (due === 'none' && state === null)
       const priorityMatches = priority === 'All' || normalizePriority(task.priority) === priority
       const title = normalizeSearchText(task.title)

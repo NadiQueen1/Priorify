@@ -1,37 +1,52 @@
 # Priorify
-Multi-user to-do list frontend: registration, login, lists, tasks and live statistics.
 
-**Stack:** React, Vite, React Router, Axios, Lucide, plain CSS.
+Priorify is a task and list manager built with React and Vite.
 
-## Practice without a backend
-Set `VITE_API_URL=http://localhost:4000` in `.env`, run `npm run mock` in one terminal and `npm run dev` in another. Data is lost when the practice server stops.
+## Features
+
+- Register, log in, and manage a cookie based session.
+- Create, rename, delete, and switch between lists.
+- Add, edit, complete, and delete tasks.
+- Set due dates and priorities; search, filter, and sort tasks.
+- View task counts and completion progress.
+- Use the responsive layout and optional light theme.
 
 ## Run locally
-    npm install
-    cp .env.example .env
-    npm run dev
-`npm run build` outputs to `dist/`.
 
-`VITE_API_URL`: backend origin, without `/api` and without a trailing slash. It is public, so never put secrets in it.
+Requirements: Node.js 20+ and npm.
 
-## Backend contract (coordinate with backend developer)
-- Auth: cookie session (HttpOnly, Secure). `POST /api/auth/register {name,email,password}`, `POST /login {email,password}`, `POST /logout`, `GET /me` returns the user (401 if signed out).
-- Lists: `GET|POST /api/lists`, `PATCH|DELETE /api/lists/:id`. Shape `{id,name}`.
-- Tasks: `GET|POST /api/lists/:id/items`, `PATCH|DELETE /api/items/:id`. Shape `{id,title,completed,dueDate,priority}` where `dueDate` is a nullable `YYYY-MM-DD` string and `priority` is `low`, `medium`, or `high` (default `medium`). Create/update requests accept `title`, `completed`, `dueDate`, and `priority`.
-- Responses may be the value itself or wrapped in `data`. Errors: `{message}`.
-- CORS: exact frontend origin with credentials. Cross-site cookies need `SameSite=None; Secure`.
-- CSRF: Axios sends the `XSRF-TOKEN` cookie as `X-XSRF-TOKEN` only if the page can read that cookie. A separate backend domain needs another mechanism.
-- The backend must enforce password hashing, validation and ownership of every list and item.
+```sh
+npm install
+cp .env.example .env
+npm run dev
+```
 
-## Deploy
-On Vercel, set `VITE_API_URL` and deploy (`vercel.json` handles SPA routes). Netlify uses `public/_redirects`. A same-site custom domain for both apps avoids third-party cookie blocking.
+Set `VITE_API_URL` in `.env` to the backend origin, without `/api` or a trailing slash. The frontend normally runs at `http://localhost:5173`.
 
-## Known issues
-- Not yet tested against a real backend or on a live URL.
-- Statistics load one request per list.
-- Shared-list invitations and roles are deferred until the team defines their API.
-- Reminders run while the dashboard is open; browser notifications are optional and require permission. Scheduled email/push reminders need backend support.
-- The practice backend is in-memory only and is not secure or suitable for deployment.
+```sh
+npm run build
+npm run preview
+```
 
-## Tests
-Run `npm test` for task date, reminder, filter, and sort utility tests.
+## Backend API
+
+The frontend expects these endpoints:
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `POST` | `/api/auth/register` | Create an account with `{name,email,password}` |
+| `POST` | `/api/auth/login` | Start a session with `{email,password}` |
+| `POST` | `/api/auth/logout` | End the current session |
+| `GET` | `/api/auth/me` | Return the signed-in user |
+| `GET`, `POST` | `/api/lists` | Get lists or create one with `{name}` |
+| `PATCH`, `DELETE` | `/api/lists/:id` | Rename or delete an owned list |
+| `GET`, `POST` | `/api/lists/:id/items` | Get tasks or create a task |
+| `PATCH`, `DELETE` | `/api/items/:id` | Update or delete an owned task |
+
+List shape: `{id,name}`. Task shape: `{id,title,completed,dueDate,priority}`. Dates use `YYYY-MM-DD` or `null`; priorities are `low`, `medium`, or `high`. Responses can be returned directly or wrapped in `{data: ...}`. Errors should include a `message`.
+
+The backend must validate input, hash passwords, manage secure sessions, and enforce ownership on every list and task operation. Configure credentialed CORS for the exact frontend origin and apply the backend's CSRF protections.
+
+## Deployment
+
+Set `VITE_API_URL` on the static host. Vercel and Netlify SPA fallback files are included. The mock server in `mock-backend/server.js` is for local UI development; it uses in-memory data and is not suitable for production.

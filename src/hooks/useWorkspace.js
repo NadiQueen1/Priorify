@@ -47,7 +47,7 @@ export default function useWorkspace() {
       const created = mergeCreatedTask(task, response)
       setItems(listId, items => [...items, created])
     }, 'Task added'),
-    updateTask: (listId, id, body) => run(`t${id}`, () => taskApi.update(id, body), () => setItems(listId, x => x.map(t => t.id === id ? { ...t, ...body } : t)), 'Task saved'),
+    updateTask: (listId, id, body) => run(`t${id}`, () => taskApi.update(id, body), () => setItems(listId, items => items.map(task => task.id === id ? { ...task, ...body } : task)), 'Task saved'),
     deleteTask: (listId, id) => run(`t${id}`, () => taskApi.remove(id), () => setItems(listId, x => x.filter(t => t.id !== id)), 'Task deleted'),
   }
 }

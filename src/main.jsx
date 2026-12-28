@@ -12,6 +12,7 @@ createRoot(document.getElementById('root')).render(
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/dashboard" element={<Guard><Dashboard /></Guard>} />
+        <Route path="/dashboard/lists/:listId" element={<Guard><Dashboard /></Guard>} />
         <Route path="/login" element={<Guard guest><AuthPage key="login" /></Guard>} />
         <Route path="/register" element={<Guard guest><AuthPage key="register" isRegister /></Guard>} />
         <Route path="*" element={<div className="center"><h1>Page not found</h1><Link to="/">Go to homepage</Link></div>} />
