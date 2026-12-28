@@ -20,21 +20,21 @@ export default function AuthPage({ isRegister }) {
     } catch (err) { setMessage(err.status === 401 ? 'Incorrect email or password.' : err.message) }
     finally { setBusy(false) }
   }
-  const field = (key, label, type = 'text', auto) => <label>{label}
-    <input type={type === 'password' && show ? 'text' : type} autoComplete={auto} value={f[key]} aria-invalid={!!errors[key]} onChange={e => setF({ ...f, [key]: e.target.value })} />
-    {errors[key] && <small className="error">{errors[key]}</small>}</label>
+  const field = (key, label, type = 'text', auto) => <label key={key}>{label}
+    <input type={type === 'password' && show ? 'text' : type} autoComplete={auto} value={f[key]} aria-invalid={!!errors[key]} aria-describedby={errors[key] ? `${key}-error` : undefined} onChange={e => { setF({ ...f, [key]: e.target.value }); setErrors(old => ({ ...old, [key]: undefined })) }} />
+    {errors[key] && <small id={`${key}-error`} className="error">{errors[key]}</small>}</label>
   return <main className="auth"><div className="split">
     <section className="pitch">
-      <h2>Put what matters <u>first.</u></h2>
-      <p>Lists, tasks and progress in one clear place.</p>
+      <h2>Make room for <u>what matters.</u></h2>
+      <p>Keep your plans, daily tasks and progress together.</p>
       <div className="bars" aria-hidden="true"><i /><i /><i /></div>
     </section>
     <form onSubmit={submit} noValidate>
     <Link className="logo" to="/"><img src="/logo.png" alt="" width="40" height="40" />Priorify</Link>
-    <h1>{isRegister ? 'Create your account' : 'Welcome back'}</h1>
+    <h1>{isRegister ? 'Let’s get you set up' : 'Good to see you again'}</h1>
     {!isRegister && notice && <p role="status">{notice}</p>}
     {isRegister && field('name', 'Full name', 'text', 'name')}
-    {field('email', 'Email address', 'email', 'email')}
+    {field('email', 'Email', 'email', 'email')}
     {field('password', 'Password', 'password', isRegister ? 'new-password' : 'current-password')}
     {isRegister && field('confirm', 'Confirm password', 'password', 'new-password')}
     <button type="button" className="link" onClick={() => setShow(!show)}>{show ? <EyeOff size={16} /> : <Eye size={16} />} {show ? 'Hide' : 'Show'} password</button>

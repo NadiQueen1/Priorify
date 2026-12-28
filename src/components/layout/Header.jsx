@@ -3,7 +3,10 @@ import { Menu, Sun, Moon } from 'lucide-react'
 import IconButton from '../common/IconButton'
 export default function Header({ user, openMenu, onLogout }) {
   const name = user.name || user.email
-  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || 'dark')
+  const [theme, setTheme] = useState(() => {
+    try { return localStorage.getItem('theme') || document.documentElement.dataset.theme || 'dark' }
+    catch { return document.documentElement.dataset.theme || 'dark' }
+  })
   useEffect(() => {
     document.documentElement.dataset.theme = theme
     try { localStorage.setItem('theme', theme) } catch { /* preference only */ }
