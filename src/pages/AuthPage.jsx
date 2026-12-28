@@ -20,9 +20,9 @@ export default function AuthPage({ isRegister }) {
     } catch (err) { setMessage(err.status === 401 ? 'Incorrect email or password.' : err.message) }
     finally { setBusy(false) }
   }
-  const field = (key, label, type = 'text', auto) => <label>{label}
-    <input type={type === 'password' && show ? 'text' : type} autoComplete={auto} value={f[key]} aria-invalid={!!errors[key]} onChange={e => setF({ ...f, [key]: e.target.value })} />
-    {errors[key] && <small className="error">{errors[key]}</small>}</label>
+  const field = (key, label, type = 'text', auto) => <label key={key}>{label}
+    <input type={type === 'password' && show ? 'text' : type} autoComplete={auto} value={f[key]} aria-invalid={!!errors[key]} aria-describedby={errors[key] ? `${key}-error` : undefined} onChange={e => { setF({ ...f, [key]: e.target.value }); setErrors(old => ({ ...old, [key]: undefined })) }} />
+    {errors[key] && <small id={`${key}-error`} className="error">{errors[key]}</small>}</label>
   return <main className="auth"><div className="split">
     <section className="pitch">
       <h2>Put what matters <u>first.</u></h2>

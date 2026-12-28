@@ -1,31 +1,35 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import * as listApi from '../services/listService'
 import * as taskApi from '../services/taskService'
+import { mergeCreatedTask } from '../utils/tasks'
 
 export default function useWorkspace() {
   const [lists, setLists] = useState([]), [tasks, setTasks] = useState({}), [selected, setSelected] = useState(null)
   const [status, setStatus] = useState('loading'), [toast, setToast] = useState(null), [busy, setBusy] = useState({})
-  const notify = (text, bad) => setToast({ text, bad })
+  const busyRef = useRef(new Set())
+  const mounted = useRef(false)
+  const notify = useCallback((text, bad) => setToast({ text, bad }), [])
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 4000); return () => clearTimeout(t) }, [toast])
 
-  async function load() {
+  const load = useCallback(async () => {
     setStatus('loading')
     try {
       const all = await listApi.all()
       const items = await Promise.all(all.map(l => taskApi.all(l.id)))
       setLists(all); setTasks(Object.fromEntries(all.map((l, i) => [l.id, items[i]])))
-      setSelected(all[0]?.id ?? null); setStatus('ready')
+      setSelected(current => all.some(l => l.id === current) ? current : all[0]?.id ?? null); setStatus('ready')
     } catch (e) { notify(e.message, true); setStatus('failed') }
-  }
-  useEffect(() => { load() }, [])
+  }, [notify])
+  useEffect(() => { mounted.current = true; load(); return () => { mounted.current = false } }, [load])
 
   // Blocks duplicate requests and updates the screen only after the server agrees
   async function run(key, request, apply, success) {
-    if (busy[key]) return false
+    if (busyRef.current.has(key)) return false
+    busyRef.current.add(key)
     setBusy(b => ({ ...b, [key]: true }))
     try { const res = await request(); apply(res?.list ?? res?.item ?? res); notify(success); return true }
     catch (e) { notify(e.message, true); return false }
-    finally { setBusy(b => ({ ...b, [key]: false })) }
+    finally { busyRef.current.delete(key); if (mounted.current) setBusy(b => ({ ...b, [key]: false })) }
   }
   const setItems = (id, change) => setTasks(t => ({ ...t, [id]: change(t[id] || []) }))
 
@@ -35,10 +39,14 @@ export default function useWorkspace() {
     renameList: (id, name) => run(`l${id}`, () => listApi.rename(id, name), () => setLists(x => x.map(l => l.id === id ? { ...l, name } : l)), 'List renamed'),
     deleteList: id => run(`l${id}`, () => listApi.remove(id), () => {
       const rest = lists.filter(l => l.id !== id)
-      setLists(rest); setTasks(({ [id]: _, ...t }) => t)
-      setSelected(s => s === id ? rest[0]?.id ?? null : s)
+      setLists(rest)
+      setSelected(current => current === id ? rest[0]?.id ?? null : current)
+      setTasks(current => { const next = { ...current }; delete next[id]; return next })
     }, 'List deleted'),
-    addTask: (listId, title) => run('add', () => taskApi.create(listId, title), t => setItems(listId, x => [...x, t]), 'Task added'),
+    addTask: (listId, task) => run(`add${listId}`, () => taskApi.create(listId, task), response => {
+      const created = mergeCreatedTask(task, response)
+      setItems(listId, items => [...items, created])
+    }, 'Task added'),
     updateTask: (listId, id, body) => run(`t${id}`, () => taskApi.update(id, body), () => setItems(listId, x => x.map(t => t.id === id ? { ...t, ...body } : t)), 'Task saved'),
     deleteTask: (listId, id) => run(`t${id}`, () => taskApi.remove(id), () => setItems(listId, x => x.filter(t => t.id !== id)), 'Task deleted'),
   }

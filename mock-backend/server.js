@@ -41,14 +41,36 @@ http.createServer(async (req, res) => {
     if (!l) return send(404, { message: 'List not found' })
     if (d === 'items') {
       if (m === 'GET') return send(200, items.filter(t => t.listId === c))
-      const t = { id: id(), listId: c, title: body.title, completed: false }; items.push(t); return send(201, t)
+      if (typeof body.title !== 'string' || !body.title.trim() || body.title.length > 200) return send(400, { message: 'Task title must be between 1 and 200 characters.' })
+      if (body.priority !== undefined && !['low', 'medium', 'high'].includes(body.priority)) return send(400, { message: 'Priority must be low, medium, or high.' })
+      if (body.dueDate != null && !isDateKey(body.dueDate)) return send(400, { message: 'Due date must be a valid YYYY-MM-DD date.' })
+      const t = { id: id(), listId: c, title: body.title.trim(), completed: false, dueDate: body.dueDate ?? null, priority: body.priority ?? 'medium' }
+      items.push(t); return send(201, t)
     }
-    if (m === 'DELETE') lists.splice(lists.indexOf(l), 1); else l.name = body.name
+    if (m === 'DELETE') {
+      lists.splice(lists.indexOf(l), 1)
+      for (let i = items.length - 1; i >= 0; i--) if (items[i].listId === c) items.splice(i, 1)
+    } else l.name = body.name
     return send(200, l)
   }
   const t = items.find(t => t.id === c && mine.some(l => l.id === t.listId))
   if (!t) return send(404, { message: 'Task not found' })
   if (m === 'DELETE') items.splice(items.indexOf(t), 1)
-  else Object.assign(t, { title: body.title ?? t.title, completed: body.completed ?? t.completed })
+  else {
+    if (body.title !== undefined && (typeof body.title !== 'string' || !body.title.trim() || body.title.length > 200)) return send(400, { message: 'Task title must be between 1 and 200 characters.' })
+    if (body.priority !== undefined && !['low', 'medium', 'high'].includes(body.priority)) return send(400, { message: 'Priority must be low, medium, or high.' })
+    if (body.dueDate !== undefined && body.dueDate !== null && !isDateKey(body.dueDate)) return send(400, { message: 'Due date must be a valid YYYY-MM-DD date.' })
+    if (body.title !== undefined) t.title = body.title.trim()
+    if (body.completed !== undefined) t.completed = !!body.completed
+    if (body.dueDate !== undefined) t.dueDate = body.dueDate
+    if (body.priority !== undefined) t.priority = body.priority
+  }
   send(200, t)
 }).listen(4000, () => console.log('Practice server on http://localhost:4000'))
+
+function isDateKey(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const [year, month, day] = value.split('-').map(Number)
+  const date = new Date(year, month - 1, day)
+  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day
+}
