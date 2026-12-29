@@ -23,6 +23,15 @@ http.createServer(async (req, res) => {
       if (users.some(u => u.email === body.email)) return send(409, { message: 'An account with this email already exists.' })
       const u = { id: id(), ...body }; users.push(u); return start(u)
     }
+    if (c === 'reset-password') {
+      const u = users.find(u => u.email === body.email)
+      if (body.password !== undefined) {
+        if (!u) return send(404, { message: 'No account was found for this email.' })
+        if (typeof body.password !== 'string' || body.password.length < 8) return send(400, { message: 'Use at least 8 characters for your new password.' })
+        u.password = body.password
+      }
+      return send(200, { ok: true })
+    }
     if (c === 'login') {
       const u = users.find(u => u.email === body.email && u.password === body.password)
       return u ? start(u) : send(401, { message: 'Incorrect email or password.' })

@@ -15,5 +15,7 @@ export function AuthProvider({ children }) {
   const register = async body => { await auth.register(body); try { await refresh() } catch (e) { if (e.status !== 401) throw e; setNotice('Account created. Log in to continue.'); return false }
     return true }
   const logout = async () => { await auth.logout(); setUser(null) }
-  return <Ctx.Provider value={{ user, loading, error, notice, login, register, logout }}>{children}</Ctx.Provider>
+  const updateProfile = async changes => { const next = { ...user, ...changes }; setUser(next); try { localStorage.setItem('priorify-profile', JSON.stringify(next)) } catch {} }
+  useEffect(() => { if (!user) return; try { const saved = JSON.parse(localStorage.getItem('priorify-profile') || 'null'); if (saved?.email === user.email && saved.name !== user.name) setUser(current => ({ ...current, ...saved })) } catch {} }, [user?.email])
+  return <Ctx.Provider value={{ user, loading, error, notice, login, register, logout, updateProfile }}>{children}</Ctx.Provider>
 }

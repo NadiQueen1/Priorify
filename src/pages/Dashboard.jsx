@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useParams, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import useWorkspace from '../hooks/useWorkspace'
 import Sidebar from '../components/layout/Sidebar'
@@ -8,12 +8,15 @@ import TaskPanel from '../components/tasks/TaskPanel'
 import CountUp from '../components/common/CountUp'
 import Modal from '../components/common/Modal'
 import TaskEditor from '../components/tasks/TaskEditor'
+import TaskFlow from './TaskFlow'
+import ProfilePage from './ProfilePage'
 
 export default function Dashboard() {
   const { user, logout } = useAuth()
   const ws = useWorkspace()
   const navigate = useNavigate()
   const { listId } = useParams()
+  const location = useLocation()
   const [menu, setMenu] = useState(false)
   const [modal, setModal] = useState(null)
   const [taskModal, setTaskModal] = useState(null)
@@ -41,6 +44,8 @@ export default function Dashboard() {
     <Sidebar open={menu} close={() => setMenu(false)} ws={ws} user={user} onNew={newList} onRename={renameList} onDelete={deleteList} onLogout={signOut} />
     <main>
       <Header user={user} openMenu={() => matchMedia('(max-width: 767px)').matches ? setMenu(true) : setHidden(value => !value)} onLogout={signOut} />
+      {location.pathname === '/dashboard/new' ? <TaskFlow ws={ws} /> : location.pathname === '/dashboard/settings' ? <ProfilePage /> : null}
+      {location.pathname !== '/dashboard/new' && location.pathname !== '/dashboard/settings' && <>
       {ws.status === 'loading' && <p role="status">Loading your lists…</p>}
       {ws.status === 'failed' && <button className="btn" onClick={ws.load}>Try again</button>}
       {ws.status === 'ready' && <>
@@ -54,15 +59,19 @@ export default function Dashboard() {
         </> : <>
           <div className="page-intro"><h1>Your tasks</h1><p>Keep your lists clear and your next steps moving.</p></div>
           <section className="stats">{[
-            ['Lists', ws.lists.length], ['All tasks', allTasks.length], ['Open tasks', allTasks.length - completed], ['Completed', completed],
+            ['Open tasks', allTasks.length - completed], ['Completed', completed], ['Your lists', ws.lists.length],
           ].map(([label, value]) => <div className="card" key={label}><span>{label}</span><strong><CountUp value={value} /></strong></div>)}</section>
-          <section className="card overall"><div className="ring" style={{ '--p': allTasks.length ? Math.round(completed / allTasks.length * 100) : 0 }}><b>{allTasks.length ? Math.round(completed / allTasks.length * 100) : 0}%</b></div><div><h2>Progress</h2><p>{allTasks.length ? `${completed} of ${allTasks.length} tasks completed` : 'Add a task to get started.'}</p></div></section>
+          <section className="card overall"><div className="ring" style={{ '--p': allTasks.length ? Math.round(completed / allTasks.length * 100) : 0 }}><b>{allTasks.length ? Math.round(completed / allTasks.length * 100) : 0}%</b></div><div className="progress-copy"><h2>Your progress</h2><p>{allTasks.length ? `${completed} of ${allTasks.length} tasks completed` : 'A clear plan starts with one small task.'}</p><Link className="btn" to="/dashboard/new">Create a task</Link></div></section>
+          <section className="card activity-card"><div className="row between"><div><h2>Recent activity</h2><p>Your latest task updates.</p></div><Link className="link" to="/dashboard/new">Add a task <span aria-hidden="true">→</span></Link></div>
+            {allTasks.length ? <ul className="activity-list">{allTasks.slice(-4).reverse().map(task => <li key={task.id}><span className={task.completed ? 'activity-dot done' : 'activity-dot'}>{task.completed ? '✓' : '•'}</span><div><b>{task.title}</b><small>{task.completed ? 'Completed' : 'In progress'} · {ws.lists.find(x => x.id === task.listId)?.name || 'Your tasks'}</small></div><span className={`priority ${task.priority || 'medium'}`}>{task.priority || 'medium'}</span></li>)}</ul> : <div className="empty activity-empty"><p>No activity yet. Your task updates will show up here.</p><Link className="btn ghost" to="/dashboard/new">Create your first task</Link></div>}
+          </section>
           <section className="card">{!list ? <div className="empty"><h2>No lists yet</h2><p>Create a list to start organizing tasks.</p><button className="btn" onClick={newList}>Create a list</button></div> : <TaskPanel key={list.id} list={list} items={ws.tasks[list.id] || []} busy={ws.busy}
             onAdd={value => ws.addTask(list.id, value)}
             onToggle={task => ws.updateTask(list.id, task.id, { completed: !task.completed })}
             onEdit={task => setTaskModal({ task, listId: list.id })}
             onDelete={task => setModal({ title: 'Delete task?', text: `${task.title} will be permanently deleted.`, action: 'Delete task', onSubmit: () => ws.deleteTask(list.id, task.id) })} />}</section>
         </>}
+      </>}
       </>}
     </main>
     {modal && <Modal {...modal} onClose={() => setModal(null)} />}

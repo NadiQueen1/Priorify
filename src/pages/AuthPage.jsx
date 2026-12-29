@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Eye, EyeOff } from 'lucide-react'
+import { Eye, EyeOff, Check } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { validate } from '../utils/validation'
 export default function AuthPage({ isRegister }) {
@@ -21,7 +21,7 @@ export default function AuthPage({ isRegister }) {
     finally { setBusy(false) }
   }
   const field = (key, label, type = 'text', auto) => <label key={key}>{label}
-    <input type={type === 'password' && show ? 'text' : type} autoComplete={auto} value={f[key]} aria-invalid={!!errors[key]} aria-describedby={errors[key] ? `${key}-error` : undefined} onChange={e => { setF({ ...f, [key]: e.target.value }); setErrors(old => ({ ...old, [key]: undefined })) }} />
+    <span className="input-wrap"><input type={type === 'password' && show ? 'text' : type} autoComplete={auto} value={f[key]} aria-label={label} aria-invalid={!!errors[key]} aria-describedby={errors[key] ? `${key}-error` : undefined} onChange={e => { setF({ ...f, [key]: e.target.value }); setErrors(old => ({ ...old, [key]: undefined })) }} />{f[key] && !errors[key] && (key === 'email' ? /^\S+@\S+\.\S+$/.test(f.email) : key === 'password' ? (!isRegister || f.password.length >= 8) : key === 'confirm' ? f.confirm === f.password : true) && <Check className="valid-check" size={16} aria-label="Valid" />}</span>
     {errors[key] && <small id={`${key}-error`} className="error">{errors[key]}</small>}</label>
   return <main className="auth"><div className="split">
     <section className="pitch">
@@ -36,6 +36,7 @@ export default function AuthPage({ isRegister }) {
     {isRegister && field('name', 'Full name', 'text', 'name')}
     {field('email', 'Email', 'email', 'email')}
     {field('password', 'Password', 'password', isRegister ? 'new-password' : 'current-password')}
+    {!isRegister && <Link className="forgot-link" to="/forgot-password">Forgot password?</Link>}
     {isRegister && field('confirm', 'Confirm password', 'password', 'new-password')}
     <button type="button" className="link" onClick={() => setShow(!show)}>{show ? <EyeOff size={16} /> : <Eye size={16} />} {show ? 'Hide' : 'Show'} password</button>
     {message && <p className="error" role="alert">{message}</p>}
