@@ -45,18 +45,14 @@ export function AuthProvider({ children }) {
     return true
   }
   const logout = async () => { await auth.logout(); setUser(null) }
-  const updateProfile = async changes => {
-    const next = { ...user, ...changes }
-    setUser(next)
-    try { localStorage.setItem('priorify-profile', JSON.stringify(next)) } catch {}
+  const updateProfile = async ({ name }) => {
+    const cleanName = name.trim()
+    if (!cleanName || cleanName.length > 80) throw new Error('Enter a name between 1 and 80 characters.')
+    const { data, error } = await supabase.auth.updateUser({ data: { name: cleanName } })
+    if (error) throw error
+    setUser(current => current?.id === data.user.id ? auth.toUser(data.user) : current)
+    try { localStorage.removeItem('priorify-profile') } catch {}
   }
-  useEffect(() => {
-    if (!user) return
-    try {
-      const saved = JSON.parse(localStorage.getItem('priorify-profile') || 'null')
-      if (saved?.email === user.email && saved.name !== user.name) setUser(current => ({ ...current, name: saved.name }))
-    } catch {}
-  }, [user?.email])
 
   return <Ctx.Provider value={{ user, loading, error, notice, login, register, logout, updateProfile }}>{children}</Ctx.Provider>
 }
