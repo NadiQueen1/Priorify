@@ -1,52 +1,53 @@
 # Priorify
 
-Priorify is a task and list manager built with React and Vite.
+Priorify is a task and list manager built with React, Vite and Supabase.
 
 ## Features
 
-- Register, log in, and manage a cookie based session.
-- Create, rename, delete, and switch between lists.
-- Add, edit, complete, and delete tasks.
-- Set due dates and priorities; search, filter, and sort tasks.
-- View task counts and completion progress.
-- Use the responsive layout and optional light theme.
+- Register, log in and manage a Supabase authentication session.
+- Create, rename, delete and switch between lists.
+- Add, edit, complete and delete tasks, with due dates and priorities.
+- Search, filter and sort tasks; view progress.
+- Responsive layout, light/dark settings and optional email recovery.
 
 ## Run locally
 
-Requirements: Node.js 20+ and npm.
+Install a Node.js LTS version compatible with Vite (Node 22.12+ or a supported newer LTS).
 
 ```sh
-npm install
-cp .env.example .env
+npm ci
+```
+
+Copy `.env.example` to `.env`. Enter the existing Supabase project URL and publishable (or legacy anon) key.
+
+```dotenv
+VITE_SUPABASE_URL=https://YOUR-PROJECT-ID.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=YOUR-PUBLISHABLE-KEY
+```
+
+Never use a service-role key, secret key or database password in Vite. All VITE_ variables are public in the browser.
+
+Check the database table structure and ownership policies with Developer 1. If there are no existing lists/tasks tables, `supabase/schema.sql` is a fresh-database setup script. Do not run it over existing tables.
+
+```sh
 npm run dev
-```
-
-Set `VITE_API_URL` in `.env` to the backend origin, without `/api` or a trailing slash. The frontend normally runs at `http://localhost:5173`.
-
-```sh
+npm test
 npm run build
-npm run preview
 ```
 
-## Backend API
+Open the local address Vite prints, usually http://localhost:5173. No mock server is required. The app talks directly to the Supabase client and database (Supabase SDK browser session, not the original mock HTTP-only cookie design). User-level Row Level Security (RLS) is mandatory.
 
-The frontend expects these endpoints:
+## Data contract
 
-| Method | Endpoint | Purpose |
-|---|---|---|
-| `POST` | `/api/auth/register` | Create an account with `{name,email,password}` |
-| `POST` | `/api/auth/login` | Start a session with `{email,password}` |
-| `POST` | `/api/auth/logout` | End the current session |
-| `GET` | `/api/auth/me` | Return the signed-in user |
-| `GET`, `POST` | `/api/lists` | Get lists or create one with `{name}` |
-| `PATCH`, `DELETE` | `/api/lists/:id` | Rename or delete an owned list |
-| `GET`, `POST` | `/api/lists/:id/items` | Get tasks or create a task |
-| `PATCH`, `DELETE` | `/api/items/:id` | Update or delete an owned task |
+The screen uses list `{id,name}`; task `{id,listId,title,completed,dueDate,priority}`. On the database side, `tasks` uses `list_id,is_done,due_date,priority`, which the service layer maps. Dates are YYYY-MM-DD or null. Priorities are low, medium or high.
 
-List shape: `{id,name}`. Task shape: `{id,title,completed,dueDate,priority}`. Dates use `YYYY-MM-DD` or `null`; priorities are `low`, `medium`, or `high`. Responses can be returned directly or wrapped in `{data: ...}`. Errors should include a `message`.
-
-The backend must validate input, hash passwords, manage secure sessions, and enforce ownership on every list and task operation. Configure credentialed CORS for the exact frontend origin and apply the backend's CSRF protections.
+The SQL schema assumes ownership is stored in `user_id` (default auth.uid()) and tasks refer to a list owned by the same user. It prevents anonymous access and cross-user read/write with RLS, and cascades deletion to a list's tasks. Check the actual project's schema before use.
 
 ## Deployment
 
-Set `VITE_API_URL` on the static host. Vercel and Netlify SPA fallback files are included. The mock server in `mock-backend/server.js` is for local UI development; it uses in-memory data and is not suitable for production.
+Build command: `npm ci && npm run build` (or configure npm ci as install and npm run build as build).
+Output directory: `dist`.
+Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY before building.
+The hosting platform must rewrite client-side routes to `index.html`; the existing Vercel configuration supplies this fallback. Set the Supabase Authentication Site URL to the deployed HTTPS site, plus allowed redirect URLs for /reset-password and /login as appropriate. A static host such as Joytree can be used if it supports SPA routing and the configured build variables; Vercel is a fallback.
+
+See `BACKEND_HANDOVER.md` for integration, live tests and merge steps. The mock server remains only for historical UI development and must not be deployed.
