@@ -9,3 +9,10 @@ export function validate(f, isRegister) {
   if (isRegister && f.confirm !== f.password) e.confirm = 'Passwords do not match.'
   return e
 }
+
+// List names and task titles must contain something other than spaces.
+export function validateItemName(value, label) {
+  if (typeof value !== 'string' || !value.trim()) return label + ' cannot be blank.'
+  if (value.trim().length > 200) return label + ' must be 200 characters or fewer.'
+  return ''
+}

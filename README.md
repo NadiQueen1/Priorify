@@ -1,53 +1,80 @@
 # Priorify
 
-Priorify is a task and list manager built with React, Vite and Supabase.
+Priorify is a simple to-do list web application that helps users organise their daily tasks. Users can create a personal account, group tasks into lists, and keep track of what they have completed.
 
-## Features
+## Tools used
 
-- Register, log in and manage a Supabase authentication session.
-- Create, rename, delete and switch between lists.
-- Add, edit, complete and delete tasks, with due dates and priorities.
-- Search, filter and sort tasks; view progress.
-- Responsive layout, light/dark settings and optional email recovery.
+- React – for the screens and user interface.
+- Vite and Node.js – for running and building the project during development.
+- Supabase – for user accounts, the PostgreSQL database and access rules.
 
-## Run locally
+The app uses Supabase directly, so we do not need to run a separate Node.js backend server.
 
-Install a Node.js LTS version compatible with Vite (Node 22.12+ or a supported newer LTS).
+## Main features
+
+- Create an account, log in and log out.
+- Create, rename and delete personal lists.
+- Add, edit, complete, reopen and delete tasks.
+- View how many tasks are still open in each list.
+- Save lists and tasks online so users can access their own data again.
+- Set task priorities and due dates, search and filter tasks, and switch between light and dark mode.
+
+## How to run locally
+
+1. Install Node.js (a supported LTS version, 22.12 or later) and download the project from GitHub.
+2. Open a terminal in the project folder and run:
+
+   ```sh
+   npm ci
+   ```
+
+3. Copy `.env.example` to a new file called `.env`. Enter the existing Supabase project URL and publishable key:
+
+   ```dotenv
+   VITE_SUPABASE_URL=https://YOUR-PROJECT-ID.supabase.co
+   VITE_SUPABASE_PUBLISHABLE_KEY=YOUR-PUBLISHABLE-KEY
+   ```
+
+   Ask the team's Supabase project owner for these two values. Do not upload the `.env` file, secret keys or database passwords to GitHub. The publishable key is the public key intended for use in the browser.
+
+   Use the team's existing project and tables. The `supabase/schema.sql` file is only for setting up a fresh database, so do not run it over the existing tables.
+
+4. Run the following command and open the local address shown in the terminal:
+
+   ```sh
+   npm run dev
+   ```
+
+   The usual address is http://localhost:5173.
+
+## Testing and building
 
 ```sh
-npm ci
-```
-
-Copy `.env.example` to `.env`. Enter the existing Supabase project URL and publishable (or legacy anon) key.
-
-```dotenv
-VITE_SUPABASE_URL=https://YOUR-PROJECT-ID.supabase.co
-VITE_SUPABASE_PUBLISHABLE_KEY=YOUR-PUBLISHABLE-KEY
-```
-
-Never use a service-role key, secret key or database password in Vite. All VITE_ variables are public in the browser.
-
-Check the database table structure and ownership policies with Developer 1. If there are no existing lists/tasks tables, `supabase/schema.sql` is a fresh-database setup script. Do not run it over existing tables.
-
-```sh
-npm run dev
 npm test
 npm run build
 ```
 
-Open the local address Vite prints, usually http://localhost:5173. No mock server is required. The app talks directly to the Supabase client and database (Supabase SDK browser session, not the original mock HTTP-only cookie design). User-level Row Level Security (RLS) is mandatory.
-
-## Data contract
-
-The screen uses list `{id,name}`; task `{id,listId,title,completed,dueDate,priority}`. On the database side, `tasks` uses `list_id,is_done,due_date,priority`, which the service layer maps. Dates are YYYY-MM-DD or null. Priorities are low, medium or high.
-
-The SQL schema assumes ownership is stored in `user_id` (default auth.uid()) and tasks refer to a list owned by the same user. It prevents anonymous access and cross-user read/write with RLS, and cascades deletion to a list's tasks. Check the actual project's schema before use.
+These commands run the automated tests and prepare the application for hosting. A separate live database security test is described in [BACKEND_HANDOVER.md](BACKEND_HANDOVER.md). The results and the remaining manual checks are in [TEST_CHECKLIST.md](TEST_CHECKLIST.md).
 
 ## Deployment
 
-Build command: `npm ci && npm run build` (or configure npm ci as install and npm run build as build).
-Output directory: `dist`.
-Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY before building.
-The hosting platform must rewrite client-side routes to `index.html`; the existing Vercel configuration supplies this fallback. Set the Supabase Authentication Site URL to the deployed HTTPS site, plus allowed redirect URLs for /reset-password and /login as appropriate. A static host such as Joytree can be used if it supports SPA routing and the configured build variables; Vercel is a fallback.
+The deployment team is preparing a public HTTPS link. The actual hosting platform and live link must be added here once deployment is confirmed.
 
-See `BACKEND_HANDOVER.md` for integration, live tests and merge steps. The mock server remains only for historical UI development and must not be deployed.
+- Install command: `npm ci`
+- Build command: `npm run build`
+- Output folder: `dist`
+
+Set the two Supabase environment variables on the hosting platform before building. Configure the host to send application routes (including the dashboard and login routes) to `index.html`, and set the correct HTTPS site URL and allowed authentication redirects in Supabase.
+
+The old `mock-backend` folder was used when building the screens. It is not needed for the current application.
+
+## Known issues and checks still needed
+
+- Verify that the list menu works on mobile screens and that users can create, rename, switch between and delete lists.
+- Profile name changes currently stay in the browser rather than being saved back to Supabase. Profile editing is an extra feature, not a compulsory requirement.
+- Test email password recovery and the full sign-in flow on the live website. Password recovery is optional.
+- Check wrong-password and duplicate-account messages on the live website, and keep the judges' test account details separate from this public repository.
+
+## Backend files
+
+See the [Guide to Backend Files](backend/README.md) for links to the code that connects the frontend to Supabase, manages authentication and handles lists and tasks.

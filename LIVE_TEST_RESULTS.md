@@ -22,6 +22,6 @@ The existing project's tasks table does not grant permission to insert is_done e
 
 ## Remaining
 
-Manual live browser verification, optional email recovery and hosting/deployment are not yet verified. GitHub has not been changed. Review the latest branch before merging.
+At the time of these tests, the live browser walkthrough, optional email recovery and deployment were not yet verified. The backend changes were subsequently merged. See TEST_CHECKLIST.md for the latest validation work and checks still needed.
 
 Temporary test records were removed. The project owner can remove the disposable user accounts from the Authentication dashboard.

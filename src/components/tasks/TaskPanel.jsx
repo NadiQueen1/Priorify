@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Pencil, Trash2 } from 'lucide-react'
 import IconButton from '../common/IconButton'
+import { validateItemName } from '../../utils/validation'
 import { dueStatus, filterAndSortTasks, formatDueDate, normalizePriority, priorities } from '../../utils/tasks'
 
 export default function TaskPanel({ list, items, busy, onAdd, onToggle, onEdit, onDelete }) {
   const [title, setTitle] = useState('')
+  const [titleError, setTitleError] = useState('')
   const [dueDate, setDueDate] = useState('')
   const [priority, setPriority] = useState('medium')
   const [filter, setFilter] = useState('All')
@@ -33,8 +35,11 @@ export default function TaskPanel({ list, items, busy, onAdd, onToggle, onEdit, 
 
   async function submit(event) {
     event.preventDefault()
+    const message = validateItemName(title, 'Task name')
+    setTitleError(message)
+    if (message) return
     const cleanTitle = title.trim()
-    if (cleanTitle && await onAdd({ title: cleanTitle, dueDate: dueDate || null, priority })) {
+    if (await onAdd({ title: cleanTitle, dueDate: dueDate || null, priority })) {
       setTitle(''); setDueDate(''); setPriority('medium')
     }
   }
@@ -44,10 +49,10 @@ export default function TaskPanel({ list, items, busy, onAdd, onToggle, onEdit, 
     <div className="row between"><h2>{list.name}</h2><span>{open} open</span></div>
     <progress aria-label="List progress" max={items.length || 1} value={items.length - open} />
     <form className="task-form" onSubmit={submit}>
-      <label className="task-field task-title">Task<input ref={titleRef} aria-label="New task" placeholder="What needs doing?" maxLength={200} value={title} onChange={event => setTitle(event.target.value)} /></label>
+      <label className="task-field task-title">Task<input ref={titleRef} aria-label="New task" placeholder="What needs doing?" maxLength={200} value={title} aria-invalid={!!titleError} aria-describedby={titleError ? "new-task-error" : undefined} onChange={event => { setTitle(event.target.value); setTitleError('') }} />{titleError && <small id="new-task-error" role="alert" className="error">{titleError}</small>}</label>
       <label className="task-field">Due date<input type="date" value={dueDate} onChange={event => setDueDate(event.target.value)} /></label>
       <label className="task-field">Priority<select value={priority} onChange={event => setPriority(event.target.value)}>{priorities.map(value => <option key={value} value={value}>{value[0].toUpperCase() + value.slice(1)}</option>)}</select></label>
-      <button className="btn" disabled={busy[`add${list.id}`] || !title.trim()}>Add task</button>
+      <button className="btn" disabled={busy[`add${list.id}`]}>Add task</button>
     </form>
     <div className="task-controls">
       <label className="task-field task-search">Search tasks <kbd>/</kbd><input ref={searchRef} type="search" value={query} placeholder="Find a task" onChange={event => setQuery(event.target.value)} /></label>
