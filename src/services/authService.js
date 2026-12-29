@@ -5,7 +5,7 @@ function check({ data, error }) {
   return data;
 }
 
-const toUser = (u) => {
+export const toUser = (u) => {
   const details = u.user_metadata || {};
   return {
     id: u.id,

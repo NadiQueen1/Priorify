@@ -16,7 +16,7 @@ export function mergeCreatedTask(requested, response) {
     title: response.title ?? requested.title,
     completed: !!response.completed,
     dueDate: response.dueDate ?? requested.dueDate ?? null,
-    priority: normalizePriority(response.priority) || normalizePriority(requested.priority) || 'medium',
+    priority: normalizePriority(response.priority ?? requested.priority) || normalizePriority(requested.priority) || 'medium',
   }
   const listId = response.listId ?? requested.listId
   if (listId != null) task.listId = listId

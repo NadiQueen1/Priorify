@@ -1,5 +1,6 @@
-import api from './api'
-export const all = () => api.get('/api/lists')
-export const create = name => api.post('/api/lists', { name })
-export const rename = (id, name) => api.patch(`/api/lists/${id}`, { name })
-export const remove = id => api.delete(`/api/lists/${id}`)
+import { getLists, createList, renameList, deleteList } from '../lib/api'
+
+export const all = () => getLists()
+export const create = name => createList(name)
+export const rename = (id, name) => renameList(id, name)
+export const remove = id => deleteList(id)
