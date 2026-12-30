@@ -23,15 +23,6 @@ http.createServer(async (req, res) => {
       if (users.some(u => u.email === body.email)) return send(409, { message: 'An account with this email already exists.' })
       const u = { id: id(), ...body }; users.push(u); return start(u)
     }
-    if (c === 'reset-password') {
-      const u = users.find(u => u.email === body.email)
-      if (body.password !== undefined) {
-        if (!u) return send(404, { message: 'No account was found for this email.' })
-        if (typeof body.password !== 'string' || body.password.length < 8) return send(400, { message: 'Use at least 8 characters for your new password.' })
-        u.password = body.password
-      }
-      return send(200, { ok: true })
-    }
     if (c === 'login') {
       const u = users.find(u => u.email === body.email && u.password === body.password)
       return u ? start(u) : send(401, { message: 'Incorrect email or password.' })
@@ -53,7 +44,10 @@ http.createServer(async (req, res) => {
       if (typeof body.title !== 'string' || !body.title.trim() || body.title.length > 200) return send(400, { message: 'Task title must be between 1 and 200 characters.' })
       if (body.priority !== undefined && !['low', 'medium', 'high'].includes(body.priority)) return send(400, { message: 'Priority must be low, medium, or high.' })
       if (body.dueDate != null && !isDateKey(body.dueDate)) return send(400, { message: 'Due date must be a valid YYYY-MM-DD date.' })
-      const t = { id: id(), listId: c, title: body.title.trim(), completed: false, dueDate: body.dueDate ?? null, priority: body.priority ?? 'medium' }
+      if (body.recurrence !== undefined && !['none', 'daily', 'weekly', 'monthly'].includes(body.recurrence)) return send(400, { message: 'Repeat must be none, daily, weekly, or monthly.' })
+      if (body.status !== undefined && !['todo', 'in-progress', 'done'].includes(body.status)) return send(400, { message: 'Status must be todo, in-progress, or done.' })
+      if (body.subtasks !== undefined && !Array.isArray(body.subtasks)) return send(400, { message: 'Subtasks must be a list.' })
+      const t = { id: id(), listId: c, title: body.title.trim(), completed: false, dueDate: body.dueDate ?? null, priority: body.priority ?? 'medium', recurrence: body.recurrence ?? 'none', subtasks: normalizeSubtasks(body.subtasks), status: body.status ?? 'todo' }
       items.push(t); return send(201, t)
     }
     if (m === 'DELETE') {
@@ -69,10 +63,18 @@ http.createServer(async (req, res) => {
     if (body.title !== undefined && (typeof body.title !== 'string' || !body.title.trim() || body.title.length > 200)) return send(400, { message: 'Task title must be between 1 and 200 characters.' })
     if (body.priority !== undefined && !['low', 'medium', 'high'].includes(body.priority)) return send(400, { message: 'Priority must be low, medium, or high.' })
     if (body.dueDate !== undefined && body.dueDate !== null && !isDateKey(body.dueDate)) return send(400, { message: 'Due date must be a valid YYYY-MM-DD date.' })
+    if (body.recurrence !== undefined && !['none', 'daily', 'weekly', 'monthly'].includes(body.recurrence)) return send(400, { message: 'Repeat must be none, daily, weekly, or monthly.' })
+    if (body.status !== undefined && !['todo', 'in-progress', 'done'].includes(body.status)) return send(400, { message: 'Status must be todo, in-progress, or done.' })
+    if (body.subtasks !== undefined && !Array.isArray(body.subtasks)) return send(400, { message: 'Subtasks must be a list.' })
     if (body.title !== undefined) t.title = body.title.trim()
     if (body.completed !== undefined) t.completed = !!body.completed
     if (body.dueDate !== undefined) t.dueDate = body.dueDate
     if (body.priority !== undefined) t.priority = body.priority
+    if (body.recurrence !== undefined) t.recurrence = body.recurrence
+    if (body.subtasks !== undefined) t.subtasks = normalizeSubtasks(body.subtasks)
+    if (body.status !== undefined) t.status = body.status
+    if (body.completed !== undefined && body.status === undefined) t.status = t.completed ? 'done' : 'todo'
+    if (body.status !== undefined) t.completed = body.status === 'done'
   }
   send(200, t)
 }).listen(4000, () => console.log('Practice server on http://localhost:4000'))
@@ -84,3 +86,7 @@ function isDateKey(value) {
   return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day
 }
 
+function normalizeSubtasks(value = []) {
+  if (!Array.isArray(value)) return []
+  return value.map((item, index) => ({ id: String(item?.id ?? `subtask-${index + 1}`), title: String(item?.title ?? '').trim(), completed: !!item?.completed })).filter(item => item.title)
+}

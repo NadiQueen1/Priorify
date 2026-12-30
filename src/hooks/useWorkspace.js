@@ -35,7 +35,7 @@ export default function useWorkspace() {
 
   return {
     lists, tasks, selected, setSelected, status, toast, busy, load, notify,
-    createList: name => run('list', () => listApi.create(name), l => { setLists(x => [...x, l]); setItems(l.id, () => []); setSelected(l.id) }, 'List created'),
+    createList: async name => { let created = null; const ok = await run('list', () => listApi.create(name), l => { created = l; setLists(x => [...x, l]); setItems(l.id, () => []); setSelected(l.id) }, 'List created'); return ok ? created : null },
     renameList: (id, name) => run(`l${id}`, () => listApi.rename(id, name), () => setLists(x => x.map(l => l.id === id ? { ...l, name } : l)), 'List renamed'),
     deleteList: id => run(`l${id}`, () => listApi.remove(id), () => {
       const rest = lists.filter(l => l.id !== id)
@@ -47,7 +47,7 @@ export default function useWorkspace() {
       const created = mergeCreatedTask(task, response)
       setItems(listId, items => [...items, created])
     }, 'Task added'),
-    updateTask: (listId, id, body) => run(`t${id}`, () => taskApi.update(id, body), () => setItems(listId, items => items.map(task => task.id === id ? { ...task, ...body } : task)), 'Task saved'),
+    updateTask: (listId, id, body) => run(`t${id}`, () => taskApi.update(id, body), () => setItems(listId, x => x.map(t => t.id === id ? { ...t, ...body, completed: body.status ? body.status === 'done' : body.completed ?? t.completed, status: body.status ?? (body.completed !== undefined ? (body.completed ? 'done' : 'todo') : t.status ?? (t.completed ? 'done' : 'todo')) } : t)), 'Task saved'),
     deleteTask: (listId, id) => run(`t${id}`, () => taskApi.remove(id), () => setItems(listId, x => x.filter(t => t.id !== id)), 'Task deleted'),
   }
 }

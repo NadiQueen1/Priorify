@@ -1,6 +1,8 @@
-import api from './api'
-export const me = () => api.get('/api/auth/me')
-export const login = body => api.post('/api/auth/login', body)
-export const register = body => api.post('/api/auth/register', body)
-export const logout = () => api.post('/api/auth/logout')
-export const resetPassword = body => api.post('/api/auth/reset-password', body)
+const KEY='priorify-demo-users', SESSION='priorify-demo-session'
+const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
+export async function me(){const email=localStorage.getItem(SESSION);if(!email)throw Object.assign(new Error('Not signed in'),{status:401});const user=read().find(x=>x.email===email);if(!user)throw Object.assign(new Error('Session not found'),{status:401});return {user:{name:user.name,email:user.email}}}
+export async function login({email,password}){const user=read().find(x=>x.email===email.toLowerCase().trim()&&x.password===password);if(!user)throw Object.assign(new Error('Incorrect email or password.'),{status:401});localStorage.setItem(SESSION,user.email);return {user:{name:user.name,email:user.email}}}
+export async function register({name,email,password}){email=email.toLowerCase().trim();const users=read();if(users.some(x=>x.email===email))throw new Error('An account with this email already exists.');users.push({name,email,password});localStorage.setItem(KEY,JSON.stringify(users));localStorage.setItem(SESSION,email);return {user:{name,email}}}
+export async function logout(){localStorage.removeItem(SESSION)}
+export async function resetPassword(email,password){email=email.toLowerCase().trim();const users=read(),i=users.findIndex(x=>x.email===email);if(i<0)throw new Error('No demo account was found for that email.');users[i].password=password;localStorage.setItem(KEY,JSON.stringify(users));return true}
+export async function updateAccount(body){const email=localStorage.getItem(SESSION),users=read(),i=users.findIndex(x=>x.email===email);if(i<0)throw new Error('Please sign in again.');const oldEmail=users[i].email;users[i]={...users[i],...body};localStorage.setItem(KEY,JSON.stringify(users));localStorage.setItem(SESSION,users[i].email);if(oldEmail!==users[i].email){const oldKey=`priorify-workspace-${oldEmail}`,newKey=`priorify-workspace-${users[i].email}`,saved=localStorage.getItem(oldKey);if(saved&&!localStorage.getItem(newKey)){localStorage.setItem(newKey,saved);localStorage.removeItem(oldKey)}}return {user:{name:users[i].name,email:users[i].email}}}

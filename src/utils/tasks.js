@@ -11,15 +11,14 @@ export function mergeCreatedTask(requested, response) {
   if (!response || typeof response !== 'object' || response.id == null) {
     throw new Error('The backend did not return the created task.')
   }
-  const task = {
-    id: response.id,
-    title: response.title ?? requested.title,
-    completed: !!response.completed,
-    dueDate: response.dueDate ?? requested.dueDate ?? null,
-    priority: normalizePriority(response.priority) || normalizePriority(requested.priority) || 'medium',
+  const task = { ...requested, ...response }
+  if (response.dueDate == null && requested.dueDate != null) task.dueDate = requested.dueDate
+  if (response.priority == null || (typeof response.priority === 'string' && !response.priority.trim())) {
+    task.priority = requested.priority
   }
-  const listId = response.listId ?? requested.listId
-  if (listId != null) task.listId = listId
+  if (response.recurrence == null) task.recurrence = requested.recurrence ?? 'none'
+  if (response.subtasks == null) task.subtasks = requested.subtasks ?? []
+  if (response.status == null) task.status = requested.status ?? (task.completed ? 'done' : 'todo')
   return task
 }
 
@@ -52,6 +51,10 @@ export function formatDueDate(dueDate) {
     day: 'numeric',
     year: year === new Date().getFullYear() ? undefined : 'numeric',
   })
+}
+
+export function dueReminders(items, today = localDateKey()) {
+  return items.filter(task => !task.completed && isDateKey(task.dueDate) && task.dueDate <= today)
 }
 
 function normalizeSearchText(value) {

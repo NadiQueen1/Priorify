@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { dueStatus, filterAndSortTasks, localDateKey, mergeCreatedTask } from './tasks.js'
+import { dueReminders, dueStatus, filterAndSortTasks, localDateKey, mergeCreatedTask } from './tasks.js'
 
 test('localDateKey uses the local calendar date', () => {
   assert.equal(localDateKey(new Date(2026, 0, 2, 23, 30)), '2026-01-02')
@@ -11,6 +11,17 @@ test('dueStatus distinguishes overdue, due today, upcoming, and invalid dates', 
   assert.equal(dueStatus('2026-03-01', '2026-03-01'), 'today')
   assert.equal(dueStatus('2026-03-02', '2026-03-01'), 'upcoming')
   assert.equal(dueStatus('2026-02-30', '2026-03-01'), null)
+})
+
+test('dueReminders excludes completed tasks and future or invalid due dates', () => {
+  const tasks = [
+    { id: 'overdue', dueDate: '2026-02-28' },
+    { id: 'today', dueDate: '2026-03-01' },
+    { id: 'done', dueDate: '2026-02-28', completed: true },
+    { id: 'future', dueDate: '2026-03-02' },
+    { id: 'invalid', dueDate: '2026-02-30' },
+  ]
+  assert.deepEqual(dueReminders(tasks, '2026-03-01').map(task => task.id), ['overdue', 'today'])
 })
 
 test('filterAndSortTasks applies status and priority filters and sorts undated tasks last', () => {
@@ -88,7 +99,18 @@ test('mergeCreatedTask preserves requested priority when the API omits it', () =
     completed: false,
     dueDate: '2026-03-03',
     priority: 'high',
+    recurrence: 'none',
+    subtasks: [],
+    status: 'todo',
   })
+})
+
+test('mergeCreatedTask preserves recurrence, checklist, and workflow fields', () => {
+  const requested = { title: 'Prepare report', priority: 'medium', recurrence: 'weekly', subtasks: [{ id: 's1', title: 'Research', completed: false }], status: 'in-progress' }
+  const created = mergeCreatedTask(requested, { id: 'task-2', title: 'Prepare report', completed: false })
+  assert.equal(created.recurrence, 'weekly')
+  assert.deepEqual(created.subtasks, requested.subtasks)
+  assert.equal(created.status, 'in-progress')
 })
 
 test('mergeCreatedTask reports an invalid create response', () => {

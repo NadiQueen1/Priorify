@@ -1,23 +1,5 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { ArrowLeft, CheckCircle2, KeyRound } from 'lucide-react'
-import { resetPassword } from '../services/authService'
-export default function ResetPage({ reset = false }) {
-  const [email, setEmail] = useState(''), [password, setPassword] = useState(''), [sent, setSent] = useState(false), [error, setError] = useState(''), [busy, setBusy] = useState(false)
-  async function submit(event) {
-    event.preventDefault(); setError('')
-    if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setError('Enter a valid email address.')
-    if (reset && password.length < 8) return setError('Use at least 8 characters for your new password.')
-    setBusy(true)
-    try { await resetPassword({ email: email.trim(), password: reset ? password : undefined }); setSent(true) }
-    catch (e) { setError(e.message) }
-    finally { setBusy(false) }
-  }
-  return <main className="auth"><form className="auth-card" onSubmit={submit} noValidate>
-    <Link className="logo" to="/login"><img src="/logo.png" alt="" />Priorify</Link>
-    <div className="auth-mark"><KeyRound /></div><h1>{sent ? (reset ? 'Password updated' : 'Check your inbox') : (reset ? 'Choose a new password' : 'Reset your password')}</h1>
-    <p>{sent ? (reset ? 'Your password has been changed. Sign in with your new password.' : `If an account exists for ${email}, password reset instructions are on the way.`) : reset ? 'Set a strong password to get back to your tasks.' : 'Enter your account email and we’ll send reset instructions.'}</p>
-    {!sent && <><label>Email address<input type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} /></label>{reset && <label>New password<input type="password" autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} /></label>}{error && <p className="error" role="alert">{error}</p>}<button className="btn" disabled={busy}>{busy ? 'Please wait…' : reset ? 'Save new password' : 'Send reset link'}</button></>}
-    {sent && <CheckCircle2 className="success-icon" aria-hidden="true" />}{!reset && !sent && <Link className="link" to="/reset-password">Continue to choose a new password <span aria-hidden="true">→</span></Link>}<Link className="link" to="/login"><ArrowLeft size={16} /> Back to sign in</Link>
-  </form></main>
-}
+import {useState} from 'react'
+import {Link,useNavigate} from 'react-router-dom'
+import {ArrowLeft,CheckCircle2} from 'lucide-react'
+import {resetPassword} from '../services/authService'
+export default function ResetPage(){const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[confirm,setConfirm]=useState(''),[busy,setBusy]=useState(false),[done,setDone]=useState(false),[error,setError]=useState('');const nav=useNavigate();async function submit(e){e.preventDefault();setError('');if(!/^\S+@\S+\.\S+$/.test(email)){setError('Enter a valid email address.');return}if(password.length<8){setError('Use at least 8 characters for your password.');return}if(password!==confirm){setError('Your passwords do not match.');return}setBusy(true);try{await resetPassword(email,password);setDone(true)}catch(x){setError(x.message)}finally{setBusy(false)}}return <main className="auth"><div className="split reset-wrap"><section className="pitch"><h2>A fresh start, <u>securely.</u></h2><p>Choose a new password to get back to your plans.</p></section><form onSubmit={submit}><Link className="logo" to="/"><img src="/logo.png" width="40" height="40" alt=""/>Priorify</Link>{done?<div className="success-panel"><CheckCircle2 size={42}/><h1>Password updated</h1><p>Your demo password has been changed. You can sign in now.</p><button className="btn" type="button" onClick={()=>nav('/login')}>Back to sign in</button></div>:<><h1>Reset your password</h1><p className="muted">Enter the email for your demo account and choose a new password.</p><label>Email address<input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label><label>New password<input type="password" autoComplete="new-password" required value={password} onChange={e=>setPassword(e.target.value)}/></label><label>Confirm new password<input type="password" autoComplete="new-password" required value={confirm} onChange={e=>setConfirm(e.target.value)}/></label>{error&&<p className="error" role="alert">{error}</p>}<button className="btn" disabled={busy}>{busy?'Updating…':'Update password'}</button><Link to="/login"><ArrowLeft size={15}/> Back to sign in</Link></>}</form></div></main>}

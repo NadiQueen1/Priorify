@@ -24,10 +24,6 @@ export default function Home() {
   const close = () => setOpen(false)
   // Sections fade in as they scroll into view
   useEffect(() => {
-    if (!('IntersectionObserver' in window)) {
-      document.querySelectorAll('.reveal').forEach(el => el.classList.add('seen'))
-      return
-    }
     const watcher = new IntersectionObserver(entries => entries.forEach(e => e.isIntersecting && e.target.classList.add('seen')), { threshold: .15 })
     document.querySelectorAll('.reveal').forEach(el => watcher.observe(el))
     return () => watcher.disconnect()
