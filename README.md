@@ -1,5 +1,8 @@
 # Priorify
 
+**Live application:** [https://priorify-i.joytree.site](https://priorify-i.joytree.site)  
+**Hosting:** Joytree (HTTPS)
+
 Priorify is a simple to-do list web application that helps users organise their daily tasks. Users can create a personal account, group tasks into lists, and keep track of what they have completed.
 
 ## Tools used
@@ -58,22 +61,25 @@ These commands run the automated tests and prepare the application for hosting. 
 
 ## Deployment
 
-The deployment team is preparing a public HTTPS link. The actual hosting platform and live link must be added here once deployment is confirmed.
+Priorify is hosted on Joytree at [https://priorify-i.joytree.site](https://priorify-i.joytree.site). The public HTTPS site, direct dashboard routing and the login redirect for signed-out users have been verified.
 
 - Install command: `npm ci`
 - Build command: `npm run build`
 - Output folder: `dist`
 
-Set the two Supabase environment variables on the hosting platform before building. Configure the host to send application routes (including the dashboard and login routes) to `index.html`, and set the correct HTTPS site URL and allowed authentication redirects in Supabase.
+Set the two Supabase environment variables on the hosting platform before building. Configure the host to send application routes (including the dashboard and login routes) to `index.html`. Set the Supabase Auth Site URL to `https://priorify-i.joytree.site` and ensure the correct authentication redirects are allowed, including `https://priorify-i.joytree.site/reset-password`.
 
 The old `mock-backend` folder was used when building the screens. It is not needed for the current application.
 
-## Known issues and checks still needed
+## Testing and known limitations
 
-- Verify that the list menu works on mobile screens and that users can create, rename, switch between and delete lists.
-- Profile name changes currently stay in the browser rather than being saved back to Supabase. Profile editing is an extra feature, not a compulsory requirement.
-- Test email password recovery and the full sign-in flow on the live website. Password recovery is optional.
-- Check wrong-password and duplicate-account messages on the live website, and keep the judges' test account details separate from this public repository.
+- Desktop live testing passed for login/logout, session persistence, list and task management, input validation, task filtering and search, and protection of private routes.
+- The mobile sidebar visibility bug was corrected in commit `fb711a3`. The updated CSS was verified on the live site, and the team confirmed a mobile retest.
+- Profile name changes now use Supabase Auth; saving and persistence on refresh were tested successfully. Cross-device verification is recorded separately in the [testing checklist](TEST_CHECKLIST.md).
+- New account registration and duplicate-email feedback still need a full live browser check. Password recovery is optional and its email delivery/reset flow has not yet been verified on the deployed domain.
+- A previous production build reported a non-blocking bundle-size warning. The build completed successfully.
+
+See the [live testing report](LIVE_TEST_RESULTS.md) and [requirements checklist](TEST_CHECKLIST.md) for detailed results and submission checks. Judges' credentials must be shared privately through the approved submission channel, never committed to this repository.
 
 ## Backend files
 

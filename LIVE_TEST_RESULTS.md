@@ -2,7 +2,8 @@
 
 **Deployment Platform:** Joytree  
 **Live URL:** https://priorify-i.joytree.site  
-**Deployment Status:** Successful
+**Deployment Status:** Successful  
+**Latest live acceptance review:** 30 December 2026
 
 ## 1. Deployment Summary
 
@@ -10,7 +11,7 @@ Priorify was successfully deployed to Joytree and is accessible through its live
 
 The production build completed successfully, and the application loaded correctly after deployment.
 
-The latest mobile sidebar visibility correction was also included in the updated project package.
+The latest mobile sidebar visibility correction is deployed on the live site.
 
 ## 2. Backend and Supabase Live Validation
 
@@ -55,12 +56,29 @@ A non-blocking bundle-size warning was reported because the JavaScript bundle ex
 
 ## 5. Live Production Testing
 
-The deployed application was tested to confirm that its functionality works outside the local development environment.
+The live HTTPS site was checked using an authorised user account and temporary test data.
 
-- Website loads successfully.
-- User login works.
-- Incorrect email and password checks work.
-- Application functionality tested against the local checks works in production.
+| Test | Result |
+| --- | --- |
+| Homepage, registration, login and password recovery pages load | PASS |
+| Valid login and logout | PASS |
+| Session persists on refresh | PASS |
+| Signed-out access to protected dashboard redirects to login | PASS |
+| Create two separate lists, rename and switch between them | PASS |
+| Cancel and confirm list deletion | PASS |
+| Blank list and task names rejected with messages | PASS |
+| Create and edit tasks, including priority and due date | PASS |
+| Complete and reopen tasks; update open-task counts | PASS |
+| Search and filter open/completed tasks | PASS |
+| Guided task creation | PASS |
+| Cancel and confirm task deletion | PASS |
+| Lists and tasks remain after refreshing | PASS |
+| Profile name save and persistence after refresh | PASS |
+| Restore original profile and remove all temporary test data | PASS |
+
+The earlier deployment report also records that incorrect email/password checks worked. Duplicate-account error feedback and a complete new-account browser walkthrough remain to be verified. The password recovery page loads; actual recovery email delivery and reset were not tested in this live acceptance run.
+
+The profile name is now saved using Supabase Auth instead of only in the browser. A separate device/browser check is still needed to prove cross-device persistence.
 
 ## 6. Mobile Sidebar Correction
 
@@ -72,24 +90,28 @@ The issue was corrected by changing the mobile CSS display rule.
 
 The correction was:
 
-- Tested locally.
-- Committed to GitHub.
-- Pushed successfully to the main branch.
+- Tested locally and pushed to the main branch by the team.
+- Verified in the CSS currently served by the deployed Joytree website.
+- Retested on a mobile phone by a team member, who reported that the mobile sidebar issue was fixed and that mobile testing was completed.
 
 **Commit:** `fb711a3`  
-**Commit message:** `Fix mobile sidebar visibility`
+**Commit message:** `Fix mobile sidebar visibility`  
+**BUG-001 status:** Resolved and retested (team-reported mobile result; live CSS independently confirmed).
 
 ## 7. Outstanding Verification
 
 - The optional automated live Supabase isolation test remains skipped in the latest automated test run.
 - The non-blocking JavaScript bundle-size warning can be addressed through future performance optimisation.
-- The latest mobile sidebar correction should receive a final live-device check after deployment.
+- Verify the intended judges' demo account on the deployed website.
+- Complete a new-account browser sign-up walkthrough and confirm duplicate-account feedback.
+- Verify profile, list and task persistence across two devices or browser sessions using the same account.
+- Optional: verify password-recovery email delivery and reset on the live domain.
 
 ## 8. Conclusion
 
 Priorify has been successfully deployed to Joytree. The application has passed the recorded backend validation, automated testing and production checks.
 
-The latest mobile sidebar correction has also been committed and pushed to the team's GitHub repository.
+The latest mobile sidebar correction has been committed, deployed and retested. No other blocking defect was identified in the recorded desktop live workflow. Remaining acceptance checks are listed above; they must not be represented as passed until actually verified.
 
 **Deployment responsibility: Completed successfully.**
 

@@ -1,67 +1,73 @@
 # Requirements Checklist and Testing Report
 
-This checklist follows the original To-Do List Web App brief. We must confirm that every compulsory feature works on the live website before submission.
+This checklist follows the recorded original To-Do List Web App brief. A pass means the specific test was performed successfully. Backend validation and live browser tests are reported separately. A pending check is not a failed test.
 
-**Status guide:** Passed means the stated test was performed successfully. Implemented means the feature is present in the code but still needs to be checked in a browser. Pending means that a final check is still needed.
+**Live website:** [https://priorify-i.joytree.site](https://priorify-i.joytree.site) (Joytree)  
+**Last updated:** 30 December 2026
 
 ## Compulsory features
 
-| Requirement | Current status | What to check on the live website |
+| Requirement | Current status | Evidence or action |
 | --- | --- | --- |
-| Register an account | Backend test passed | Create a new account using a test email. |
-| Log in and log out | Login passed; logout supported | Log in, log out and confirm the dashboard is no longer accessible. |
-| Stay logged in after refreshing | Implemented | Refresh the dashboard and check that the user stays signed in. |
-| Protect private pages | Implemented; database access tests passed | Log out and open a dashboard or list link. It should return to login. |
-| Show clear authentication errors | Pending browser check | Try empty fields, a wrong password and a duplicate email. |
-| Create a named list | Backend test passed | Create a list called School. |
-| Rename a list | Backend test passed | Change School to Assignments. |
-| Delete a list with confirmation | Backend deletion passed; confirmation implemented | Cancel once, then confirm deletion of a temporary list. |
-| Show only the user's own lists | Backend security test passed | Log in using another account and check that the first user's lists are not visible. |
-| Add an item | Backend test passed | Add a task to a list. |
-| Edit an item's text | Backend test passed | Change the task name and save it. |
-| Mark an item done and reopen it | Completion tested; reopening implemented | Tick and untick the same task. |
-| Show completed items differently | Implemented | Check the tick and crossed-out text. |
-| Delete an item | Backend test passed | Delete a temporary task and refresh. |
-| Show how many items are open | Implemented | Complete or reopen a task and check that the number changes. |
-| Store lists and tasks on the server | Backend test passed | Add tasks, refresh and log back in. |
-| Show the same lists on a different device or browser | Database persistence verified; browser check pending | Sign into the same account in a second browser or on another device. |
-| Prevent access to another user's data | Two-account backend test passed | Check account separation, including direct list links. |
+| Register an account | Backend passed; browser check pending | Complete one new-account walkthrough on the live site. |
+| Log in and log out | Live browser passed | Valid sign-in, sign-out and redirect verified. |
+| Stay logged in after refreshing | Live browser passed | Session remained active after refresh. |
+| Protect private pages | Live browser passed | Direct dashboard visits after logout redirected to login. |
+| Show clear authentication errors | Partly verified | Team deployment report records incorrect email/password checks; confirm duplicate-account feedback and exact messages. |
+| Create a named list | Live browser passed | Two separate temporary lists were created. |
+| Rename a list | Live browser passed | Renamed list was retained after refresh. |
+| Delete a list with confirmation | Live browser passed | Cancellation and confirmed deletion worked. |
+| Show only the user's own lists | Backend security test passed | Independent two-account backend validation passed; repeat from separate live browser accounts if needed. |
+| Add an item | Live browser passed | Standard and guided task creation worked. |
+| Edit an item's text | Live browser passed | Title, priority and due date changes were retained. |
+| Mark an item done and reopen it | Live browser passed | Toggled completion and reopened the task. |
+| Show completed items differently | Live browser partly verified | Checkbox, progress and completed status filter changed; visual crossed-out text can be checked on the final UI. |
+| Delete an item | Live browser passed | Cancellation and confirmed deletion worked. |
+| Show how many items are open | Live browser passed | List-specific open task count updated. |
+| Store lists and tasks on the server | Backend and live browser passed | Lists, tasks and edits persisted after refresh; temporary test records were removed. |
+| Show the same lists on a different device or browser | Cross-device check pending | Compare saved list/task data after signing into the same account on a second device. |
+| Prevent access to another user's data | Two-account backend test passed | Cross-user read, edit, delete and insert restrictions were tested against Supabase. |
 
 ## Technical and submission checks
 
 | Requirement | Current status |
 | --- | --- |
-| Public HTTPS link | Awaiting final deployment and verification. |
-| Passwords handled by Supabase authentication | Implemented. |
-| Actual keys and passwords not committed to GitHub | Environment example contains placeholders; keep real credentials out of the repository. |
-| Use the app on phone and desktop | Pending final browser check; see the issue below. |
-| A first-time user can sign up, create a list and complete a task | Pending an ordinary-user walkthrough. |
-| Another developer can run the project using the README | Installation, configuration and build instructions are documented; verify from a fresh checkout if possible. |
-| Source code repository link | Available. |
-| README with actual hosting information and known issues | Draft ready; complete once the hosting link is confirmed. |
-| Judges' test account with a list and mixed task statuses | Created and verified against Supabase; sign-in details are shared privately and not stored in the public repository. |
+| Public HTTPS link | Verified live: https://priorify-i.joytree.site |
+| Passwords handled by Supabase authentication | Implemented; sign-in and sign-out verified. |
+| Actual keys and passwords not committed to GitHub | Environment example contains placeholders. Continue to keep credentials out of source control. |
+| Use the app on phone and desktop | Desktop workflow passed; mobile sidebar correction deployed and user reported successful mobile retest. |
+| A first-time user can sign up, create a list and complete a task | Registration passed at backend level; complete the start-to-finish live browser sign-up walkthrough. |
+| Another developer can run the project using the README | Installation, configuration and build instructions documented; fresh checkout verification recommended. |
+| Source code repository link | https://github.com/NadiQueen1/Priorify |
+| README with actual hosting information and known issues | Updated with verified live URL and current limitations. |
+| Judges' test account with a list and mixed task statuses | Previously created and verified against Supabase. Confirm intended demo account through live website before submission. |
 
-The demonstration video is optional and must not be longer than three minutes.
+The demonstration video is optional and must not exceed three minutes.
 
 ## Testing carried out
 
-- The previous live backend tests used two separate test accounts. They passed checks for registration, login, list and task operations and the separation of private data.
-- The latest validation checks reject empty names, names made only of spaces, and names longer than 200 characters.
-- The latest local test run passed 17 tests, with zero failures. The opt-in live security test was skipped in that run; the earlier independent live test is documented in [LIVE_TEST_RESULTS.md](LIVE_TEST_RESULTS.md).
-- The production build succeeded. Vite printed a warning about the size of a JavaScript bundle, but the build completed.
-- The judges' account was created in the existing Supabase project and signed in again successfully. The list **Submission demo** contains two completed tasks and three open tasks. A live website sign-in is still needed.
+- Earlier approved live Supabase validation with two disposable accounts passed registration, login, list/task CRUD, task completion and account-isolation checks.
+- Recorded local test run: 17 passed, zero failed, one opt-in live security test skipped. Recorded Vite production build succeeded with a non-blocking bundle-size warning.
+- Desktop live testing on 30 December covered authentication, session persistence, private route redirects, list/task management, task priorities and due dates, guided creation, search, status filters and input validation.
+- Profile name saving and persistence after page refresh passed; original name was restored. All temporary test records were removed and the original account data was preserved.
+- Mobile sidebar visibility correction `fb711a3` was verified in the deployed stylesheet and the user reported completing mobile retesting.
+- The judges' demo account was configured earlier with a list containing two completed and three open tasks. The intended demo login still needs live verification; credentials must be shared privately.
+
+See [LIVE_TEST_RESULTS.md](LIVE_TEST_RESULTS.md) for the detailed report.
 
 ## Bugs and remaining work
 
-| Issue | Action | Owner / status |
+| Issue | Action | Status / owner |
 | --- | --- | --- |
-| Blank list or task names previously disabled buttons without a clear explanation | Added messages to list creation and renaming, task creation and editing, and the task creation wizard. The local tests and build passed. | Member 4; changes on the validation branch, pending review and live verification. |
-| The mobile stylesheet may hide the list sidebar | Check the mobile menu and verify list management. Fix if the problem is confirmed. | Builder 2; check before submission. |
-| Profile names are saved only in the browser | Record as a known limitation; fix later if time allows. This is not a mandatory feature. | Optional. |
-| Wrong-password and duplicate-account feedback | Confirm the visible error messages with test accounts. | Builder 1 and Member 4; pending browser test. |
-| Email password recovery | Test the recovery email on the actual deployed domain. | Optional. |
-| Final hosting link | Confirm the public HTTPS URL, route handling and final sign-in. | Builder 3. |
+| Blank list or task names | Added clear validation messages; live list/task blank input tests passed. | Resolved — Developer 4 |
+| BUG-001: Mobile sidebar hidden | Fixed CSS, confirmed main commit and live deployment; user completed mobile retest. | Resolved — Developer 2 |
+| Browser-local profile name | Updated Supabase Auth name metadata; save and page-refresh persistence tested. | Fixed — Developer 4; cross-device check pending |
+| Authentication error messages | Confirm duplicate-email feedback and complete ordinary live sign-up walkthrough. | Developer 1 / Developer 4 |
+| Password recovery | Test recovery email and reset on the actual deployed domain if the optional feature is to be accepted. | Developer 1; optional |
+| Same-account cross-device data | Verify the same profile, lists and tasks on two devices/browsers. | Developer 4; pending |
+| Judges' demo sign-in | Confirm intended account on deployed website, including sample list and mixed task statuses. | Developer 4; pending |
+| Final hosting link | Joytree HTTPS and route handling confirmed. | Completed — Developer 3 |
 
 ## Final review
 
-Member 4 should check the deployed site with the checklist, report any failing features to the relevant builder and retest corrections. Builder 3 should provide the verified live link. The whole team should review the final submission. Do not commit judges' passwords, secret keys or real environment files.
+Before submission, complete the remaining compulsory checks, confirm the judges' account and provide the repository and live links through the approved submission process. The demonstration account password, secret keys and real environment files must not be committed to GitHub.
