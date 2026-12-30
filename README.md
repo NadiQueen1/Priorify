@@ -10,6 +10,8 @@ Priorify is a simple to-do list web application that helps users organise their 
 - React – for the screens and user interface.
 - Vite and Node.js – for running and building the project during development.
 - Supabase – for user accounts, the PostgreSQL database and access rules.
+- Joytree – for hosting the application and making it accessible online.
+- GitHub – for storing the source code, version control and team collaboration.
 
 The app uses Supabase directly, so we do not need to run a separate Node.js backend server.
 
