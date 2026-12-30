@@ -91,7 +91,7 @@ This is a disposable account for judging only. It contains sample tasks, not per
 
 The judges' demo account was successfully signed into on the live website; the demonstration list has five tasks (two complete, three open). All recorded compulsory functional checks have passed, and the team considers the application ready for submission.
 
-See the [live testing report](LIVE_TEST_RESULTS.md) and [requirements checklist](TEST_CHECKLIST.md) for detailed results and submission checks. Never put personal account passwords, database passwords or secret keys in this repository.
+See the [live testing report](LIVE_TEST_RESULTS.md) and [requirements checklist](TEST_CHECKLIST.md) for detailed results and submission checks.
 
 ## Backend files
 
