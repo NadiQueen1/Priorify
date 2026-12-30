@@ -85,11 +85,13 @@ The old `mock-backend` folder was used when building the screens. It is not need
 
 **Email:** `priorifyjudges@example.com`
 
-**Password:** Not included in this repository. Judges can contact the team for the disposable account password.
+**Password:** `Pr!QhcY4bi4FNovCmmSUtap5B8n7a`
+
+This is a disposable account for judging only. It contains sample tasks, not personal information.
 
 The judges' demo account was successfully signed into on the live website; the demonstration list has five tasks (two complete, three open). All recorded compulsory functional checks have passed, and the team considers the application ready for submission.
 
-See the [live testing report](LIVE_TEST_RESULTS.md) and [requirements checklist](TEST_CHECKLIST.md) for detailed results and submission checks. The judges' password must not be committed to this repository.
+See the [live testing report](LIVE_TEST_RESULTS.md) and [requirements checklist](TEST_CHECKLIST.md) for detailed results and submission checks. Never put personal account passwords, database passwords or secret keys in this repository.
 
 ## Backend files
 
