@@ -1,6 +1,6 @@
 # Requirements Checklist and Testing Report
 
-This checklist follows the recorded original To-Do List Web App brief. A pass means the specific test was performed successfully. Backend validation and live browser tests are reported separately. A pending check is not a failed test.
+This checklist follows the recorded original To-Do List Web App brief. A pass means the specific test was performed successfully. Backend validation, directly observed live browser tests and team-confirmed live tests are reported separately.
 
 **Live website:** [https://priorify-i.joytree.site](https://priorify-i.joytree.site) (Joytree)  
 **Last updated:** 30 December 2026
@@ -9,11 +9,11 @@ This checklist follows the recorded original To-Do List Web App brief. A pass me
 
 | Requirement | Current status | Evidence or action |
 | --- | --- | --- |
-| Register an account | Backend passed; browser check pending | Complete one new-account walkthrough on the live site. |
+| Register an account | Backend and live browser passed (team-confirmed) | Team confirmed successful new-account registration on the live website. |
 | Log in and log out | Live browser passed | Valid sign-in, sign-out and redirect verified. |
 | Stay logged in after refreshing | Live browser passed | Session remained active after refresh. |
 | Protect private pages | Live browser passed | Direct dashboard visits after logout redirected to login. |
-| Show clear authentication errors | Partly verified | Team deployment report records incorrect email/password checks; confirm duplicate-account feedback and exact messages. |
+| Show clear authentication errors | Live browser passed (team-confirmed) | Incorrect login credentials and duplicate-email registration produced appropriate error feedback. |
 | Create a named list | Live browser passed | Two separate temporary lists were created. |
 | Rename a list | Live browser passed | Renamed list was retained after refresh. |
 | Delete a list with confirmation | Live browser passed | Cancellation and confirmed deletion worked. |
@@ -36,7 +36,7 @@ This checklist follows the recorded original To-Do List Web App brief. A pass me
 | Passwords handled by Supabase authentication | Implemented; sign-in and sign-out verified. |
 | Actual keys and passwords not committed to GitHub | Environment example contains placeholders. Continue to keep credentials out of source control. |
 | Use the app on phone and desktop | Desktop workflow passed; mobile sidebar correction deployed and user reported successful mobile retest. |
-| A first-time user can sign up, create a list and complete a task | Registration passed at backend level; complete the start-to-finish live browser sign-up walkthrough. |
+| A first-time user can sign up, create a list and complete a task | Required constituent functions passed | New-account registration was confirmed by the team; list creation and task completion were verified in desktop live testing. |
 | Another developer can run the project using the README | Installation, configuration and build instructions documented; fresh checkout verification recommended. |
 | Source code repository link | https://github.com/NadiQueen1/Priorify |
 | README with actual hosting information and known issues | Updated with verified live URL and current limitations. |
@@ -50,6 +50,7 @@ The demonstration video is optional and must not exceed three minutes.
 - Recorded local test run: 17 passed, zero failed, one opt-in live security test skipped. Recorded Vite production build succeeded with a non-blocking bundle-size warning.
 - Desktop live testing on 30 December covered authentication, session persistence, private route redirects, list/task management, task priorities and due dates, guided creation, search, status filters and input validation.
 - Profile name saving and persistence after page refresh passed; original name was restored. All temporary test records were removed and the original account data was preserved.
+- The team confirmed the final live authentication checks all passed: new-account registration, valid/invalid login, duplicate-email handling, password recovery/reset, logout and session persistence.
 - Mobile sidebar visibility correction `fb711a3` was verified in the deployed stylesheet and the user reported completing mobile retesting.
 - The judges' demo account was configured earlier with a list containing two completed and three open tasks. The intended demo login was subsequently verified in the live browser: five total tasks, two complete, three open, and the demo account had only the expected list. No demo data was changed. Credentials must be shared privately.
 
@@ -62,12 +63,12 @@ See [LIVE_TEST_RESULTS.md](LIVE_TEST_RESULTS.md) for the detailed report.
 | Blank list or task names | Added clear validation messages; live list/task blank input tests passed. | Resolved — Developer 4 |
 | BUG-001: Mobile sidebar hidden | Fixed CSS, confirmed main commit and live deployment; user completed mobile retest. | Resolved — Developer 2 |
 | Browser-local profile name | Updated Supabase Auth name metadata; save and page-refresh persistence tested. | Fixed — Developer 4; same profile name confirmed across phone and desktop |
-| Authentication error messages | Confirm duplicate-email feedback and complete ordinary live sign-up walkthrough. | Developer 1 / Developer 4 |
-| Password recovery | Test recovery email and reset on the actual deployed domain if the optional feature is to be accepted. | Developer 1; optional |
+| Authentication and registration | Team confirmed new account registration, correct/incorrect credentials and duplicate-email feedback passed on the live site. | Completed — Developer 1 / Developer 4 |
+| Password recovery | Team confirmed password recovery and reset passed on the deployed site. | Completed — Developer 1; optional feature |
 | Same-account cross-device data | Saved profile, lists and open-task counts matched across phone and desktop (phone result confirmed by the user). | Completed — Developer 4 |
 | Judges' demo sign-in | Confirmed intended demo account, sample list, and mixed task statuses on the deployed website. | Completed — Developer 4 |
 | Final hosting link | Joytree HTTPS and route handling confirmed. | Completed — Developer 3 |
 
 ## Final review
 
-Before submission, complete the remaining compulsory checks, share judges' credentials privately and provide the repository and live links through the approved submission process. The demonstration account password, secret keys and real environment files must not be committed to GitHub.
+All recorded compulsory functional checks have passed; the team-confirmed authentication tests close the last pending functional checks. All four developers' assigned implementation, deployment and acceptance responsibilities are complete. The application is ready for submission based on this recorded checklist. Share judges' credentials privately and provide the repository and live links through the approved submission process. A fresh checkout by another developer is recommended but was not separately verified. The demonstration account password, secret keys and real environment files must not be committed to GitHub.

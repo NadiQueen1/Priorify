@@ -62,6 +62,9 @@ The live HTTPS site was checked using an authorised user account and temporary t
 | --- | --- |
 | Homepage, registration, login and password recovery pages load | PASS |
 | Valid login and logout | PASS |
+| New-account registration (team-confirmed) | PASS |
+| Invalid-login and duplicate-email feedback (team-confirmed) | PASS |
+| Password recovery and reset (team-confirmed) | PASS |
 | Session persists on refresh | PASS |
 | Signed-out access to protected dashboard redirects to login | PASS |
 | Create two separate lists, rename and switch between them | PASS |
@@ -80,7 +83,7 @@ The live HTTPS site was checked using an authorised user account and temporary t
 | Judges' demo login and five mixed-status tasks (2 completed, 3 open) | PASS |
 | Same profile, list names and open-task counts on desktop and phone (team-confirmed comparison) | PASS |
 
-The earlier deployment report also records that incorrect email/password checks worked. Duplicate-account error feedback and a complete new-account browser walkthrough remain to be verified. The password recovery page loads; actual recovery email delivery and reset were not tested in this live acceptance run.
+The final live authentication checks were confirmed by the team member: new account registration, valid and invalid login, duplicate-email handling, password recovery and reset, logout and session persistence all passed. These are team-reported live results; the earlier desktop login, logout, session persistence and route-protection results were directly observed.
 
 The profile name is now saved using Supabase Auth instead of only in the browser. The same profile name, two list names and open-task counts (two open tasks in each list) were verified across phone and desktop through a team-confirmed comparison. The desktop result was observed directly and the mobile result was confirmed by the team member.
 
@@ -102,18 +105,19 @@ The correction was:
 **Commit message:** `Fix mobile sidebar visibility`  
 **BUG-001 status:** Resolved and retested (team-reported mobile result; live CSS independently confirmed).
 
-## 7. Outstanding Verification
+## 7. Non-blocking Notes
 
 - The optional automated live Supabase isolation test remains skipped in the latest automated test run.
 - The non-blocking JavaScript bundle-size warning can be addressed through future performance optimisation.
-- Complete a new-account browser sign-up walkthrough and confirm duplicate-account feedback.
-- Optional: verify password-recovery email delivery and reset on the live domain.
+- A fresh checkout by another developer has not been separately verified; run `npm ci`, `npm test` and `npm run build` when time permits.
 
 ## 8. Conclusion
 
 Priorify has been successfully deployed to Joytree. The application has passed the recorded backend validation, automated testing and production checks.
 
-The latest mobile sidebar correction has been committed, deployed and retested. No other blocking defect was identified in the recorded desktop live workflow. Remaining acceptance checks are listed above; they must not be represented as passed until actually verified.
+The latest mobile sidebar correction has been committed, deployed and retested. The final team-reported authentication checks passed, and no unresolved blocking functional defect has been identified in the recorded acceptance tests. The judges' demonstration account has been verified on the live site.
+
+**Submission readiness: Ready based on the recorded requirements checklist.** All four developers' assigned development, deployment and documented acceptance responsibilities are complete. Submission itself remains the team's responsibility.
 
 **Deployment responsibility: Completed successfully.**
 

@@ -57,7 +57,7 @@ npm test
 npm run build
 ```
 
-These commands run the automated tests and prepare the application for hosting. A separate live database security test is described in [BACKEND_HANDOVER.md](BACKEND_HANDOVER.md). The results and the remaining manual checks are in [TEST_CHECKLIST.md](TEST_CHECKLIST.md).
+These commands run the automated tests and prepare the application for hosting. A separate live database security test is described in [BACKEND_HANDOVER.md](BACKEND_HANDOVER.md). The recorded acceptance results and final submission checks are in [TEST_CHECKLIST.md](TEST_CHECKLIST.md).
 
 ## Deployment
 
@@ -76,10 +76,10 @@ The old `mock-backend` folder was used when building the screens. It is not need
 - Desktop live testing passed for login/logout, session persistence, list and task management, input validation, task filtering and search, and protection of private routes.
 - The mobile sidebar visibility bug was corrected in commit `fb711a3`. The updated CSS was verified on the live site, and the team confirmed a mobile retest.
 - Profile name changes now use Supabase Auth; saving and persistence on refresh were tested successfully. The same saved profile, list names and open-task counts were verified across phone and desktop through a team-confirmed comparison.
-- New account registration and duplicate-email feedback still need a full live browser check. Password recovery is optional and its email delivery/reset flow has not yet been verified on the deployed domain.
+- The team confirmed that live new-account registration, correct and incorrect login details, duplicate-email feedback, password recovery/reset, logout and session persistence all passed.
 - A previous production build reported a non-blocking bundle-size warning. The build completed successfully.
 
-The judges' demo account was successfully signed into on the live website; the demonstration list has five tasks (two complete, three open).
+The judges' demo account was successfully signed into on the live website; the demonstration list has five tasks (two complete, three open). All recorded compulsory functional checks have passed, and the team considers the application ready for submission.
 
 See the [live testing report](LIVE_TEST_RESULTS.md) and [requirements checklist](TEST_CHECKLIST.md) for detailed results and submission checks. Judges' credentials must be shared privately through the approved submission channel, never committed to this repository.
 
