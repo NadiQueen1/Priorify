@@ -81,9 +81,15 @@ The old `mock-backend` folder was used when building the screens. It is not need
 - The team confirmed that live new-account registration, correct and incorrect login details, duplicate-email feedback, password recovery/reset, logout and session persistence all passed.
 - A previous production build reported a non-blocking bundle-size warning. The build completed successfully.
 
+## Judges' demo account
+
+**Email:** `priorifyjudges@example.com`
+
+**Password:** Not included in this repository. Judges can contact the team for the disposable account password.
+
 The judges' demo account was successfully signed into on the live website; the demonstration list has five tasks (two complete, three open). All recorded compulsory functional checks have passed, and the team considers the application ready for submission.
 
-See the [live testing report](LIVE_TEST_RESULTS.md) and [requirements checklist](TEST_CHECKLIST.md) for detailed results and submission checks. Judges' credentials must be shared privately through the approved submission channel, never committed to this repository.
+See the [live testing report](LIVE_TEST_RESULTS.md) and [requirements checklist](TEST_CHECKLIST.md) for detailed results and submission checks. The judges' password must not be committed to this repository.
 
 ## Backend files
 
