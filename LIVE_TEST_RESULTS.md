@@ -75,10 +75,14 @@ The live HTTPS site was checked using an authorised user account and temporary t
 | Lists and tasks remain after refreshing | PASS |
 | Profile name save and persistence after refresh | PASS |
 | Restore original profile and remove all temporary test data | PASS |
+| Separate user and judges' accounts display their distinct lists | PASS |
+| Completed item displays line-through while an open item does not | PASS |
+| Judges' demo login and five mixed-status tasks (2 completed, 3 open) | PASS |
+| Same profile, list names and open-task counts on desktop and phone (team-confirmed comparison) | PASS |
 
 The earlier deployment report also records that incorrect email/password checks worked. Duplicate-account error feedback and a complete new-account browser walkthrough remain to be verified. The password recovery page loads; actual recovery email delivery and reset were not tested in this live acceptance run.
 
-The profile name is now saved using Supabase Auth instead of only in the browser. A separate device/browser check is still needed to prove cross-device persistence.
+The profile name is now saved using Supabase Auth instead of only in the browser. The same profile name, two list names and open-task counts (two open tasks in each list) were verified across phone and desktop through a team-confirmed comparison. The desktop result was observed directly and the mobile result was confirmed by the team member.
 
 ## 6. Mobile Sidebar Correction
 
@@ -102,9 +106,7 @@ The correction was:
 
 - The optional automated live Supabase isolation test remains skipped in the latest automated test run.
 - The non-blocking JavaScript bundle-size warning can be addressed through future performance optimisation.
-- Verify the intended judges' demo account on the deployed website.
 - Complete a new-account browser sign-up walkthrough and confirm duplicate-account feedback.
-- Verify profile, list and task persistence across two devices or browser sessions using the same account.
 - Optional: verify password-recovery email delivery and reset on the live domain.
 
 ## 8. Conclusion
