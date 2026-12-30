@@ -1,27 +1,96 @@
-# Priorify backend — live validation
+# Priorify — Live Testing and Deployment Report
 
-Source branch: supabase-auth, commit d338f46, plus the continuation changes.
+**Deployment Platform:** Joytree  
+**Live URL:** https://priorify-i.joytree.site  
+**Deployment Status:** Successful
 
-## Result
+## 1. Deployment Summary
 
-- Registration and login with two separate disposable test accounts — PASS
-- List creation, retrieval and renaming — PASS
-- Each account cannot read, rename or delete the other account's lists — PASS
-- Cross-account task creation in another user's list — BLOCKED
-- Task creation, editing, completion, priority and due-date persistence — PASS
-- Each account cannot read, edit or delete the other account's tasks — PASS
-- Task deletion — PASS
-- List deletion and cascade of its child tasks — PASS
-- Temporary test records removed — PASS
-- Offline suite: 14 passed, zero failed; one opt-in live security test skipped by default.
-- Vite production build with existing project configuration — PASS (non-blocking bundle-size warning).
+Priorify was successfully deployed to Joytree and is accessible through its live HTTPS URL.
 
-## Integration correction
+The production build completed successfully, and the application loaded correctly after deployment.
 
-The existing project's tasks table does not grant permission to insert is_done explicitly. It defaults to false. The corrected service omits this field on INSERT, but uses it when updating completion. The frontend still gets completed: false for a new task. The actual project's priority field has already been added; no new database migration is required for this package.
+The latest mobile sidebar visibility correction was also included in the updated project package.
 
-## Remaining
+## 2. Backend and Supabase Live Validation
 
-At the time of these tests, the live browser walkthrough, optional email recovery and deployment were not yet verified. The backend changes were subsequently merged. See TEST_CHECKLIST.md for the latest validation work and checks still needed.
+The backend was previously tested using two separate disposable test accounts.
 
-Temporary test records were removed. The project owner can remove the disposable user accounts from the Authentication dashboard.
+| Test                                              | Result |
+| ------------------------------------------------- | ------ |
+| Registration and login with two separate accounts | PASS   |
+| List creation, retrieval and renaming             | PASS   |
+| Cross-account list access restrictions            | PASS   |
+| Cross-account task creation restrictions          | PASS   |
+| Task creation, editing and completion             | PASS   |
+| Priority and due-date persistence                 | PASS   |
+| Cross-account task access restrictions            | PASS   |
+| Task deletion                                     | PASS   |
+| List deletion and child-task cascade              | PASS   |
+| Temporary test-record removal                     | PASS   |
+
+These tests confirmed that the tested account-isolation restrictions worked as expected.
+
+## 3. Latest Automated Testing
+
+The latest local automated test run produced the following results:
+
+- Tests passed: 17
+- Tests failed: 0
+- Tests skipped: 1
+
+The skipped test was the optional live Supabase two-account isolation test. Its status in this automated run remains skipped.
+
+## 4. Production Build
+
+The latest production build was completed successfully using:
+
+`npm run build`
+
+- Vite compilation: PASS
+- Production files generated: PASS
+- Build errors: 0
+
+A non-blocking bundle-size warning was reported because the JavaScript bundle exceeded 500 kB after minification.
+
+## 5. Live Production Testing
+
+The deployed application was tested to confirm that its functionality works outside the local development environment.
+
+- Website loads successfully.
+- User login works.
+- Incorrect email and password checks work.
+- Application functionality tested against the local checks works in production.
+
+## 6. Mobile Sidebar Correction
+
+A mobile navigation issue was identified where tapping the hamburger menu darkened the screen but did not display the sidebar.
+
+The cause was a CSS rule that hid the sidebar on smaller screens.
+
+The issue was corrected by changing the mobile CSS display rule.
+
+The correction was:
+
+- Tested locally.
+- Committed to GitHub.
+- Pushed successfully to the main branch.
+
+**Commit:** `fb711a3`  
+**Commit message:** `Fix mobile sidebar visibility`
+
+## 7. Outstanding Verification
+
+- The optional automated live Supabase isolation test remains skipped in the latest automated test run.
+- The non-blocking JavaScript bundle-size warning can be addressed through future performance optimisation.
+- The latest mobile sidebar correction should receive a final live-device check after deployment.
+
+## 8. Conclusion
+
+Priorify has been successfully deployed to Joytree. The application has passed the recorded backend validation, automated testing and production checks.
+
+The latest mobile sidebar correction has also been committed and pushed to the team's GitHub repository.
+
+**Deployment responsibility: Completed successfully.**
+
+**Live application:** https://priorify-i.joytree.site
